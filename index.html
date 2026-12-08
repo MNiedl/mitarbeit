@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitarbeit</title>
+<style>
+:root{
+  --bg:#f3f4f6;--panel:#fff;--line:#dde1e6;--ink:#1f2933;--muted:#6b7480;--accent:#2f6fde;
+  --g0:#1b7f3b;--g1:#4f9f55;--g2:#8db85a;--g3:#d4ac1f;--g4:#e8833a;--g5:#cf3f3b;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;cursor:pointer}
+button:not([class*="bg"]):hover{background:#eef2f7}
+.grades button:hover{filter:brightness(1.08)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#255fc4}
+button.danger{color:#b42318;border-color:#f3c2bd}
+button.primary.danger{background:#b42318;border-color:#b42318;color:#fff}
+button.primary.danger:hover{background:#912018}
+details.menu .items button.small{font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+select,input[type=date],input[type=text],input[type=number]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+
+header.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.group{display:flex;gap:8px;align-items:center}
+.right{margin-left:auto}
+.lbl{color:var(--muted);font-size:12px}
+#clsName{font-weight:700;font-size:17px;white-space:nowrap}
+.save{font-size:12px;border-radius:20px;padding:3px 10px;cursor:pointer;white-space:nowrap;border:1px solid transparent;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.save:empty{display:none}
+.save.ok{background:#e7f5ec;color:#1b6b36}
+.save.busy,.save.pending{background:#eef2f7;color:#4b5563}
+.save.warn{background:#fff1dc;color:#8a4b00;border-color:#f2c27c}
+
+.grades button{min-width:50px;height:42px;font-weight:800;font-size:17px;color:#fff;border:none;border-radius:10px;transition:transform .08s,opacity .1s}
+.grades.has-sel button:not(.on){opacity:.38}
+.grades button.on{transform:scale(1.1);box-shadow:0 0 0 3px #fff,0 0 0 5px #1f2933}
+.grades button kbd{display:block;font:600 9px/1 system-ui;opacity:.8;margin-top:1px}
+.bg0{background:var(--g0)}.bg1{background:var(--g1)}.bg2{background:var(--g2)}.bg3{background:var(--g3)}.bg4{background:var(--g4)}.bg5{background:var(--g5)}
+.grades.pulse{animation:pulse .6s 2}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.arten button{min-width:40px;height:42px;font-weight:800;font-size:16px;border-radius:10px;background:#eef1f5;border:1px solid #d5dae1;color:#4b5563;padding:0 8px}
+.arten button.on,.arten button.on:hover{background:#1f2933;border-color:#1f2933;color:#fff}
+.arten .artname{font-size:12px;color:var(--muted);min-width:118px;line-height:1.2}
+.arten .artname b{display:block;color:var(--ink);font-size:13px}
+
+details.menu{position:relative}
+details.menu summary{list-style:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;background:#fff;user-select:none}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu .items{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:20;min-width:240px;display:flex;flex-direction:column}
+details.menu .items button{border:none;text-align:left;border-radius:6px}
+details.menu hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+
+main{flex:1;display:flex;min-height:0}
+#planWrap{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+#editHint{background:#fff4d6;border:1px solid #f0c75e;border-radius:8px;padding:6px 12px;font-size:13px;max-width:760px}
+#plan{position:relative;display:inline-block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);border-radius:4px;line-height:0;touch-action:manipulation}
+#planImg{display:block;max-height:var(--planH,calc(100vh - 92px));max-width:var(--planW,calc(100vw - 400px));user-select:none;-webkit-user-drag:none}
+#hotspots{position:absolute;inset:0;line-height:normal}
+.hs{position:absolute;border-radius:6px;cursor:pointer}
+body.mode-enter .hs:hover{background:rgba(47,111,222,.10);box-shadow:inset 0 0 0 2px rgba(47,111,222,.55)}
+.hs .chips{position:absolute;top:3px;left:3px;right:3px;display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;pointer-events:none}
+.chip{display:inline-block;font-weight:800;font-size:12px;color:#fff;border-radius:5px;padding:0 6px;line-height:19px;min-width:20px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.chip i{font-style:normal;font-weight:700;font-size:10px;opacity:.85;margin-right:3px}
+.hs .nm{position:absolute;bottom:2px;left:2px;right:2px;text-align:center;font-size:11px;line-height:1.25;background:rgba(255,255,255,.9);border-radius:4px;padding:1px 2px;display:none;pointer-events:none}
+#plan.shownames .hs .nm,body.mode-edit .hs .nm{display:block}
+body.mode-edit #hotspots{cursor:crosshair;touch-action:none}
+body.mode-edit .hs{background:rgba(240,165,0,.14);box-shadow:inset 0 0 0 2px #e09a00;cursor:pointer}
+.hs.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{background:rgba(27,127,59,.5)}100%{background:transparent}}
+.drawing{position:absolute;border:2px dashed #e09a00;background:rgba(240,165,0,.12);pointer-events:none}
+
+#setup{max-width:580px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 32px;line-height:1.55}
+#setup h2{margin-top:0}
+#setup ol{padding-left:20px}
+#setup .big{font-size:15px;padding:9px 16px}
+#setup code{background:#f1f3f6;border-radius:4px;padding:1px 5px}
+
+aside{width:360px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:none;border-radius:0;padding:10px;background:#fff;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tabbody{flex:1;overflow:auto;padding:10px 12px}
+.sidehead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 8px}
+.sidehead b{font-size:15px}
+.muted{color:var(--muted)}
+.ent{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;padding:7px 0;border-bottom:1px solid #eef0f3}
+.ent select.g{padding:2px 4px;font-weight:800;color:#fff;border:none;border-radius:6px;width:54px}
+.ent select option{color:#000;background:#fff}
+.ent .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ent .who small{font-weight:400;color:var(--muted);margin-left:6px}
+.ent .del{border:none;color:#999;padding:2px 6px}
+.ent .del:hover{color:#b42318;background:#fdecea}
+.ent .sub{grid-column:1 / -1;display:flex;gap:6px;align-items:center}
+.ent select.a{flex:none;max-width:178px;padding:3px 4px;font-size:12px;font-weight:600;background:#f1f3f6;border-color:#e2e6eb}
+.ent .note{flex:1;min-width:0;padding:4px 8px;font-size:13px;border-color:#eceff3}
+table.ov{width:100%;border-collapse:collapse;font-size:13px}
+table.ov th,table.ov td{padding:4px 3px;text-align:center;border-bottom:1px solid #eef0f3}
+table.ov th:first-child,table.ov td:first-child{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.ov thead th{position:sticky;top:-10px;background:#fff;z-index:1}
+table.ov tbody tr{cursor:pointer}
+table.ov tbody tr:hover{background:#f3f6fb}
+table.ov tbody tr.sel{background:#e6eefc}
+table.ov td.z{color:#c5cad1}
+table.ov td small{display:block;font-size:10px;color:var(--muted);line-height:1.1}
+table.ov td.w{font-weight:700}
+.legend{font-size:12px;margin-top:8px;line-height:1.5}
+.detail{margin-top:12px;border-top:2px solid var(--line);padding-top:8px}
+.detail .row{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid #f0f2f5}
+.detail .row .d{width:78px;flex:none;color:var(--muted)}
+.foot{border-top:1px solid var(--line);padding:8px 12px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:#1f2933;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s;z-index:50;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast button{background:transparent;color:#9cc2ff;border:1px solid #4b5b70;padding:3px 10px}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;z-index:60}
+#busy[hidden]{display:none}
+dialog{border:none;border-radius:14px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:min(540px,92vw)}
+dialog form{padding:20px 22px}
+dialog h3{margin:0 0 12px}
+dialog .body{line-height:1.5}
+dialog .body input[type=text],dialog .body select{width:100%}
+dialog .btns{display:flex;flex-direction:row-reverse;gap:8px;margin-top:18px}
+dialog .btns .spacer{flex:1}
+dialog table td{padding:3px 6px}
+dialog table input[type=number]{width:80px}
+dialog table input[type=text]{width:200px}
+dialog label.radio{display:block;padding:4px 0}
+dialog h4{margin:16px 0 4px}
+dialog .body table input.ts{width:46px;text-align:center;text-transform:uppercase;font-weight:700}
+dialog .body table input.tn{width:190px}
+dialog table td.sh{min-width:58px;text-align:right;white-space:nowrap}
+dialog table .rm{border:none;color:#999;padding:2px 8px}
+dialog table .rm:hover{color:#b42318;background:#fdecea}
+.err{color:#b42318;font-weight:600}
+.err:empty{display:none}
+#clsName.pick{cursor:pointer}
+#clsName.pick::after{content:" ▾";font-size:12px;font-weight:400;color:var(--muted)}
+.save b{font-weight:inherit}
+.only-narrow{display:none}
+.klist{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.klist button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 14px;border-radius:10px}
+.klist button b{font-size:16px}
+.klist button small{color:var(--muted);font-size:12px}
+.klist button.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.klist .pend{color:#8a4b00;font-weight:600}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;color:var(--muted)}
+.crumbs button{padding:3px 9px;font-size:13px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+@media (max-width:900px){
+  html,body{height:auto}
+  body{display:block}
+  main{display:block}
+  header.bar{position:sticky;top:0;z-index:30;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  #planWrap{overflow:visible}
+  aside{width:auto;border-left:none;border-top:1px solid var(--line)}
+  .tabbody{overflow:visible}
+}
+/* Handy hochkant */
+@media (max-width:700px){
+  header.bar{gap:6px 8px;padding:6px 8px}
+  header.bar .lbl,#btnModus,.grades button kbd{display:none}
+  body.mode-edit #btnModus{display:inline-block}
+  #btnHeute.same{display:none}
+  .only-narrow{display:block}
+  .group.right{order:2}
+  .grades{order:3;width:100%;gap:6px}
+  .arten{order:4;width:100%;gap:6px}
+  .grades button{flex:1 1 0;min-width:0;height:44px;padding:0}
+  .arten button{flex:1 1 0;min-width:0;height:40px}
+  .arten .artname{flex:2.4 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .save:not(.warn) span{display:none}
+  .save.warn{white-space:normal;max-width:none}
+  header.bar .group:has(.save.warn){flex-basis:100%}
+  #clsName{font-size:16px}
+  #planWrap{padding:8px 4px}
+  #setup{margin:12px 6px;padding:18px 16px}
+  .tabbody{padding:8px 10px}
+}
+</style>
+</head>
+<body class="mode-enter">
+
+<header class="bar">
+  <div class="group">
+    <span id="clsName">Mitarbeit</span>
+    <span id="saveState" class="save" title=""></span>
+  </div>
+  <div class="group">
+    <span class="lbl">Stunde vom</span>
+    <input type="date" id="datum">
+    <button id="btnHeute">Heute</button>
+  </div>
+  <div class="group grades" id="grades" title="Bewertung wählen (Tasten 1–6), dann auf Schüler/in klicken"></div>
+  <div class="group arten" id="arten"></div>
+  <div class="group right">
+    <button id="btnModus">Sitzplan bearbeiten</button>
+    <details class="menu" id="menu">
+      <summary>Mehr ▾</summary>
+      <div class="items">
+        <button data-act="save">Jetzt in Excel speichern</button>
+        <button data-act="reload">Excel-Datei neu einlesen</button>
+        <hr>
+        <button data-act="edit" class="only-narrow">Sitzplan bearbeiten</button>
+        <button data-act="replace">Sitzplan ersetzen …</button>
+        <button data-act="rename">Klasse umbenennen …</button>
+        <button data-act="values">Skala und Mitarbeitsarten …</button>
+        <button data-act="clear" class="danger small">Alle Einträge löschen …</button>
+        <hr>
+        <button data-act="folder" id="mFolder">Anderen Ordner verbinden …</button>
+        <button data-act="help">Kurzanleitung</button>
+        <button data-act="logout" id="mLogout" hidden>Abmelden</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main>
+  <section id="planWrap">
+    <div id="setup" hidden></div>
+    <div id="editHint" hidden><b>Sitzplan bearbeiten:</b> Rechteck über ein Kind ziehen, um einen Platz hinzuzufügen. Auf einen Platz klicken, um ihn umzubenennen oder zu löschen. Danach „Fertig“ drücken.</div>
+    <div id="plan" hidden>
+      <img id="planImg" alt="Sitzplan" draggable="false">
+      <div id="hotspots"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="tabs">
+      <button data-tab="stunde" class="on">Stunde</button>
+      <button data-tab="uebersicht">Jahresübersicht</button>
+    </div>
+    <div class="tabbody" id="tab-stunde"></div>
+    <div class="tabbody" id="tab-uebersicht" hidden></div>
+    <div class="foot" id="foot"></div>
+  </aside>
+</main>
+
+<input type="file" id="fileInput" accept=".pdf,application/pdf,image/*" hidden>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastText"></span><button id="toastBtn" hidden></button></div>
+<div id="busy" hidden><span id="busyText">Bitte warten …</span></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   Mitarbeit – Erfassung per Klick auf den Sitzplan.
+   Jede Kopie dieser Datei gehört zu einem Klassenordner. Alle Daten stehen
+   in der Excel-Datei dieses Ordners (Einträge, Auswertung, Sitzplan).
+   ========================================================================= */
+
+const GR = [
+  {sym:'++', val:1, fill:'8FD19E'},
+  {sym:'+',  val:2, fill:'C3E6C8'},
+  {sym:'b',  val:3, fill:'E2F0C4'},
+  {sym:'ok', val:4, fill:'FFF0B3'},
+  {sym:'w',  val:5, fill:'FBD3B0'},
+  {sym:'-',  val:6, fill:'F4B6B4'}
+];
+/* Mitarbeitsarten: Taste (ein Buchstabe), Bezeichnung, Gewicht für die Jahresauswertung.
+   Je Klasse änderbar (in der App oder im Excel-Blatt „Arten“). */
+const DEFAULT_TYPES = [
+  {sym:'W', name:'Stundenwiederholung', weight:40},
+  {sym:'U', name:'Unterricht',          weight:20},
+  {sym:'A', name:'Aufgabenlösungen',    weight:20},
+  {sym:'S', name:'Sonstiges',           weight:20}
+];
+/* Standardwerte bis App-Version 3: werden beim Öffnen auf die neuen Standardwerte umgestellt,
+   wenn sie in der Klassendatei noch unverändert sind */
+const OLD_GRADE_VALS = [1, 1.8, 2.6, 3.4, 4.2, 5];
+const OLD_WEIGHT = 1;
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const APP_VERSION = 4;
+const PAGE_PATH = decodeURIComponent(location.pathname);
+const PAGE_KEY = 'page:' + PAGE_PATH;
+const EXPECTED_FOLDER = (() => {
+  if (location.protocol !== 'file:') return '';
+  const p = PAGE_PATH.split('/').filter(Boolean);
+  return p.length >= 2 ? p[p.length - 2] : '';
+})();
+/* Betriebsart:
+   - am PC direkt aus dem Klassenordner geöffnet (file://): speichert in diesen Ordner (Edge/Chrome)
+   - über eine https-Adresse (GitHub Pages, auch am Handy): Anmeldung mit dem Microsoft-Konto, Zugriff auf OneDrive */
+const TEST = window.MITARBEIT_TEST || {};
+const CLOUD = location.protocol === 'https:' || !!TEST.cloud;
+const MS = {
+  clientId: '9d6379e8-fc24-4e06-844e-b1443c7ed4fd',
+  authority: TEST.authority || 'https://login.microsoftonline.com/consumers/oauth2/v2.0',
+  graph: TEST.graph || 'https://graph.microsoft.com/v1.0',
+  scope: 'openid profile offline_access Files.ReadWrite',
+  redirect: location.origin + location.pathname.replace(/[^/]*$/, '')
+};
+
+const $ = s => document.querySelector(s);
+const gi = sym => GR.findIndex(g => g.sym === sym);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
+const pad2 = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const fmtDate = s => { const [y, m, d] = s.split('-'); return d + '.' + m + '.' + y; };
+const fmtShort = s => { const [, m, d] = s.split('-'); return d + '.' + m + '.'; };
+const hhmm = (d = new Date()) => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtNum = v => v.toFixed(2).replace('.', ',');
+const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const normG = v => {
+  const s = String(v ?? '').trim().replace(/[−–]/g, '-').toLowerCase();
+  return GR.some(g => g.sym === s) ? s : null;
+};
+const copyTypes = ts => ts.map(t => ({ sym: t.sym, name: t.name, weight: t.weight }));
+const defaultArt = types => (types.find(t => t.sym === 'U') || types[0]).sym;
+/* Art aus einer Excel-Zelle: leer = Standardart, sonst Buchstabe oder ausgeschriebene Bezeichnung */
+const normA = (v, types) => {
+  const s = String(v ?? '').trim();
+  if (!s) return defaultArt(types);
+  const t = types.find(t => t.sym === s.toUpperCase()) || types.find(t => t.name.toLowerCase() === s.toLowerCase());
+  return t ? t.sym : null;
+};
+const typeOf = sym => (book ? book.types : DEFAULT_TYPES).find(t => t.sym === sym);
+const artName = sym => (typeOf(sym) || {}).name || sym || '';
+const fmtW = w => String(+(+w).toFixed(3)).replace('.', ',');
+/* Anteil einer Art am Gesamtdurchschnitt (gilt für Kinder mit Einträgen in allen Arten) */
+const shareOf = (t, types) => { const s = types.reduce((a, x) => a + (Number(x.weight) || 0), 0); return s > 0 ? (Number(t.weight) || 0) / s : 0; };
+const fmtPct = v => String(Math.round(v * 1000) / 10).replace('.', ',') + ' %';
+
+/* ---------- Browser-Speicher (nur Verbindung zum Ordner + noch nicht gespeicherte Änderungen) ---------- */
+function makeDB(name) {
+  return {
+    db: null,
+    open() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(name, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { this.db = r.result; res(); };
+        r.onerror = () => rej(r.error);
+      });
+    },
+    get(k) { return new Promise((res, rej) => { const q = this.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+    set(k, v) { return new Promise((res, rej) => { const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    del(k) { return new Promise((res, rej) => { const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+  };
+}
+const DB = makeDB('mitarbeit-ordner');
+
+/* ---------- Zustand ---------- */
+let store = null;        // Klassenordner: am PC (localStore) oder in OneDrive (cloudStore)
+let xlsxName = null;     // Name der Excel-Datei im Ordner
+let knownVer = 0;        // Stand der Excel-Datei beim letzten Lesen/Schreiben (Änderungszeit bzw. eTag)
+let book = null;         // {className, source, students, grades, types, entries, imgBytes, imgType, imgW, imgH}
+let imgURL = '';
+const emptyPending = () => ({ ops: [], plan: null, grades: null, types: null });
+let pending = emptyPending();
+let selGrade = null, mode = 'enter', undoStack = [], detailKey = null, tab = 'stunde';
+const artKey = () => 'mitarbeit-art:' + (store ? store.key : PAGE_KEY);
+const loadArt = () => { try { return sessionStorage.getItem(artKey()); } catch (e) { return null; } };
+let selArt = loadArt();
+let saveTimer = null, retryTimer = null, saving = false, saveAgain = false, conflicts = 0, leaving = false;
+
+const hasPending = () => pending.ops.length > 0 || !!pending.plan || !!pending.grades || !!pending.types;
+const rememberArt = () => { try { sessionStorage.setItem(artKey(), selArt); } catch (e) {} };
+const persistPending = () => store ? DB.set('pending:' + store.key, pending) : Promise.resolve();
+const saveConn = async () => {
+  if (store.kind === 'cloud') rememberClass({ ...store.info, file: xlsxName });
+  else await DB.set(PAGE_KEY, { dir: store.dir, xlsxName });
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isMaFile = n => /^mitarbeit.*\.xlsx$/i.test(n);
+
+/* Klassenordner am PC (File System Access API) */
+function localStore(d) {
+  return {
+    kind: 'local', key: PAGE_KEY, name: d.name, dir: d,
+    async list() {
+      const out = [];
+      for await (const [name, h] of d.entries()) out.push({ name, kind: h.kind, get: () => h.getFile() });
+      return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    },
+    async stat(name) {
+      let fh;
+      try { fh = await d.getFileHandle(name); } catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
+      const f = await fh.getFile();
+      return { ver: f.lastModified, size: f.size };
+    },
+    async read(name) {
+      const f = await (await d.getFileHandle(name)).getFile();
+      return { buf: await f.arrayBuffer(), ver: f.lastModified };
+    },
+    async write(name, bytes) {
+      const fh = await d.getFileHandle(name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(bytes); await w.close();
+      return (await fh.getFile()).lastModified;
+    },
+    create(name, bytes) { return this.write(name, bytes); },
+    async locked(name) { try { await d.getFileHandle('~$' + name); return true; } catch (e) { return false; } }
+  };
+}
+
+/* ---------- OneDrive (Aufruf über die Internetadresse, z. B. am Handy) ----------
+   Anmeldung mit dem Microsoft-Konto (OAuth mit PKCE, ohne Zusatzbibliothek), Dateizugriff über Microsoft Graph.
+   Am Gerät bleiben nur die Anmeldung, die Liste der Klassen und Einträge, die noch nicht in OneDrive angekommen sind. */
+const AUTH_KEY = 'mitarbeit-cloud-anmeldung', PKCE_KEY = 'mitarbeit-cloud-pkce', SILENT_KEY = 'mitarbeit-cloud-still',
+      LAST_KEY = 'mitarbeit-cloud-letzte', RECENT_KEY = 'mitarbeit-cloud-klassen';
+const RELOGIN_AFTER = 20 * 3600e3;   // Microsoft verlangt bei Browser-Apps spätestens nach 24 Stunden eine neue Anmeldung
+const SIMPLE_MAX = TEST.simpleMax || 4e6, CHUNK = TEST.chunk || 320 * 1024 * 12;
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+let auth = null, tokenP = null, authLost = false;
+const scr = { classes: null, browse: null };
+let scrTok = 0;
+
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const b64url = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const randStr = n => b64url(crypto.getRandomValues(new Uint8Array(n)));
+const classOfFile = f => String(f || '').replace(/^mitarbeit[\s_-]*/i, '').replace(/\.xlsx$/i, '') || String(f || '');
+function netErr(cause) { const e = new Error('Keine Verbindung zum Internet.'); e.name = 'NetworkError'; e.cause = cause; return e; }
+function authErr(msg) { const e = new Error(msg || 'Die Anmeldung ist abgelaufen.'); e.name = 'AuthError'; return e; }
+const errText = e => e.name === 'NetworkError' ? 'Keine Verbindung zum Internet. Bitte die Verbindung prüfen und nochmals versuchen.'
+  : e.name === 'AuthError' ? 'Die Anmeldung ist abgelaufen. Bitte neu anmelden.' : (e.message || String(e));
+
+async function login(silent) {
+  if (store && hasPending()) await persistPending().catch(() => {});
+  const verifier = randStr(48), state = randStr(16);
+  const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  try { sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, silent: !!silent })); } catch (e) {}
+  const p = new URLSearchParams({ client_id: MS.clientId, response_type: 'code', redirect_uri: MS.redirect, response_mode: 'query',
+    scope: MS.scope, state, code_challenge: challenge, code_challenge_method: 'S256' });
+  const hint = auth && auth.user && auth.user.login;
+  if (hint) p.set('login_hint', hint);
+  if (silent) p.set('prompt', 'none'); else if (!hint) p.set('prompt', 'select_account');
+  leaving = true;
+  busy(true, 'Weiter zur Anmeldung bei Microsoft …');
+  location.assign(MS.authority + '/authorize?' + p);
+}
+
+/* Rückkehr von der Microsoft-Anmeldung: Code gegen Zugangsschlüssel tauschen */
+async function handleRedirect() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return null;
+  history.replaceState(null, '', location.pathname);
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(PKCE_KEY)); sessionStorage.removeItem(PKCE_KEY); } catch (e) {}
+  // z. B. mit „Zurück“ erneut auf der Rückkehr-Adresse gelandet: bestehende Anmeldung weiter verwenden
+  if (!saved || saved.state !== q.get('state')) return auth && auth.rt ? null : { msg: 'Die Anmeldung konnte nicht abgeschlossen werden. Bitte nochmals anmelden.' };
+  if (q.has('error')) {
+    if (saved.silent) return { msg: 'Bitte wieder anmelden.' };
+    return { msg: q.get('error') === 'access_denied' ? 'Die Anmeldung wurde abgebrochen oder der Zugriff nicht erlaubt.'
+      : 'Anmeldung fehlgeschlagen: ' + (q.get('error_description') || q.get('error')) };
+  }
+  await tokenRequest({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: MS.redirect, code_verifier: saved.verifier }, true);
+  return null;
+}
+
+async function tokenRequest(params, fresh) {
+  let r, j = {};
+  try { r = await fetch(MS.authority + '/token', { method: 'POST', body: new URLSearchParams({ client_id: MS.clientId, scope: MS.scope, ...params }) }); }
+  catch (e) { throw netErr(e); }
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok || !j.access_token) {
+    if (auth && !fresh) { auth.rt = null; lsSet(AUTH_KEY, auth); }
+    throw authErr(fresh ? 'Anmeldung fehlgeschlagen: ' + (j.error_description || j.error || 'Fehler ' + r.status) : '');
+  }
+  const prev = auth || {};
+  auth = { at: j.access_token, exp: Date.now() + Math.max(60, (Number(j.expires_in) || 3600) - 300) * 1000,
+           rt: j.refresh_token || prev.rt, since: fresh ? Date.now() : prev.since,
+           user: (fresh && j.id_token && idUser(j.id_token)) || prev.user || null };
+  lsSet(AUTH_KEY, auth);
+}
+function idUser(t) {
+  try {
+    const s = atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))));
+    return { name: p.name || '', login: p.preferred_username || p.email || '' };
+  } catch (e) { return null; }
+}
+async function getToken() {
+  if (auth && auth.at && Date.now() < auth.exp) return auth.at;
+  if (!auth || !auth.rt) throw authErr();
+  if (!tokenP) tokenP = tokenRequest({ grant_type: 'refresh_token', refresh_token: auth.rt }).finally(() => { tokenP = null; });
+  await tokenP;
+  return auth.at;
+}
+
+async function graph(path, opt = {}) {
+  const url = /^https?:/.test(path) ? path : MS.graph + path;
+  for (let k = 0; ; k++) {
+    const tok = await getToken();
+    let r;
+    try { r = await fetch(url, { method: opt.method || 'GET', body: opt.body, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, ...(opt.headers || {}) } }); }
+    catch (e) { throw netErr(e); }
+    if (r.status === 401 && k === 0) { auth.exp = 0; continue; }
+    if ((r.status === 429 || r.status === 503 || r.status === 504) && k < 3) { await sleep(1500 * (k + 1)); continue; }
+    if (!r.ok) {
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      const e = r.status === 401 ? authErr() : new Error((j.error && j.error.message) || 'Fehler ' + r.status);
+      e.status = r.status; e.code = j.error && j.error.code;
+      throw e;
+    }
+    return r.status === 204 ? null : r.json();
+  }
+}
+async function graphAll(url, max = 10) {
+  const out = [];
+  for (let i = 0; url && i < max; i++) { const j = await graph(url); out.push(...(j.value || [])); url = j['@odata.nextLink']; }
+  return out;
+}
+async function download(url) {
+  let r;
+  try { r = await fetch(url, { cache: 'no-store' }); } catch (e) { throw netErr(e); }
+  if (!r.ok) { const e = new Error('Die Datei konnte nicht geladen werden (Fehler ' + r.status + ').'); e.status = r.status; throw e; }
+  return r.arrayBuffer();
+}
+async function cloudFile(id, name) {
+  const it = await graph(`/me/drive/items/${encodeURIComponent(id)}`);
+  const buf = await download(it['@microsoft.graph.downloadUrl']);
+  return new File([buf], name, { type: (it.file && it.file.mimeType) || '' });
+}
+/* Große Dateien (über 4 MB) in Teilen hochladen */
+async function uploadLarge(path, bytes, ver) {
+  const s = await graph(path + '/createUploadSession', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(ver ? { 'If-Match': ver } : {}) },
+    body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': ver ? 'replace' : 'fail' } }) });
+  let last = null;
+  for (let off = 0; off < bytes.length; off += CHUNK) {
+    const end = Math.min(bytes.length, off + CHUNK);
+    let r;
+    try { r = await fetch(s.uploadUrl, { method: 'PUT', body: bytes.subarray(off, end), headers: { 'Content-Range': `bytes ${off}-${end - 1}/${bytes.length}` } }); }
+    catch (e) { throw netErr(e); }
+    if (!r.ok) { const e = new Error('Hochladen fehlgeschlagen (Fehler ' + r.status + ').'); e.status = r.status; throw e; }
+    if (end === bytes.length) last = await r.json();
+  }
+  return last;
+}
+
+/* Klassenordner in OneDrive: c = {folderId, file, label (Ordnername), path} */
+function cloudStore(c) {
+  const base = `/me/drive/items/${encodeURIComponent(c.folderId)}`;
+  const at = name => `${base}:/${encodeURIComponent(name)}`;
+  return {
+    kind: 'cloud', key: 'cloud:' + c.folderId, name: c.label || classOfFile(c.file) || 'OneDrive',
+    info: { folderId: c.folderId, label: c.label || '', path: c.path || '' },
+    async list() {
+      const items = await graphAll(`${base}/children?$select=id,name,file,folder,size&$top=200`, 20);
+      return items.map(it => ({ name: it.name, kind: it.folder ? 'directory' : 'file', get: () => cloudFile(it.id, it.name) }))
+                  .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    },
+    async stat(name) {
+      try { const it = await graph(at(name) + '?$select=id,eTag,size'); return { ver: it.eTag, size: it.size }; }
+      catch (e) { if (e.status === 404) return null; throw e; }
+    },
+    async read(name) {
+      const it = await graph(at(name));
+      return { buf: await download(it['@microsoft.graph.downloadUrl']), ver: it.eTag };
+    },
+    // ver: Stand, auf dem die Änderung beruht. Hat sich die Datei inzwischen geändert, lehnt OneDrive ab (412).
+    async write(name, bytes, ver) {
+      const it = bytes.length > SIMPLE_MAX ? await uploadLarge(at(name) + ':', bytes, ver)
+        : await graph(at(name) + ':/content' + (ver ? '' : '?@microsoft.graph.conflictBehavior=fail'),
+            { method: 'PUT', body: bytes, headers: { 'Content-Type': XLSX_MIME, ...(ver ? { 'If-Match': ver } : {}) } });
+      return it.eTag;
+    },
+    create(name, bytes) { return this.write(name, bytes, null); },
+    async locked() { return false; }
+  };
+}
+
+/* Zuletzt geöffnete Klassen (nur Ordner- und Dateinamen) */
+function rememberClass(c) {
+  const e = { folderId: c.folderId, file: c.file, label: c.label || '', path: c.path || '' };
+  lsSet(RECENT_KEY, [e, ...(lsGet(RECENT_KEY) || []).filter(x => x.folderId !== e.folderId)].slice(0, 40));
+  lsSet(LAST_KEY, e);
+}
+function forgetClass(c) {
+  lsSet(RECENT_KEY, (lsGet(RECENT_KEY) || []).filter(x => x.folderId !== c.folderId));
+  const l = lsGet(LAST_KEY); if (l && l.folderId === c.folderId) lsSet(LAST_KEY, null);
+}
+const folderPath = f => {
+  let p = (f.parentReference && f.parentReference.path) || '';
+  try { p = decodeURIComponent(p); } catch (e) {}
+  return [...p.replace(/^\/drive(s\/[^/]+)?\/root:?/, '').split('/').filter(Boolean), f.name].join(' › ');
+};
+/* Alle Mitarbeits-Dateien im OneDrive suchen */
+async function findClasses() {
+  const items = (await graphAll(`/me/drive/root/search(q='Mitarbeit')?$select=id,name,file,parentReference&$top=200`))
+    .filter(it => it.file && isMaFile(it.name) && it.parentReference && it.parentReference.id);
+  const info = new Map();
+  await Promise.all([...new Set(items.map(it => it.parentReference.id))].map(async id => {
+    try { const f = await graph(`/me/drive/items/${encodeURIComponent(id)}?$select=id,name,parentReference`); info.set(id, { label: f.name, path: folderPath(f) }); }
+    catch (e) { if (e.name === 'AuthError' || e.name === 'NetworkError') throw e; info.set(id, { label: '', path: '' }); }
+  }));
+  return items.map(it => ({ folderId: it.parentReference.id, file: it.name, ...info.get(it.parentReference.id) }));
+}
+
+async function showClasses(msg) {
+  if (store && hasPending()) await flush();
+  const t = ++scrTok;
+  const withPend = list => Promise.all(list.map(async c => {
+    const p = await DB.get('pending:cloud:' + c.folderId).catch(() => null);
+    return { ...c, pend: !!(p && (p.ops.length || p.plan || p.grades || p.types)) };
+  }));
+  scr.classes = { list: await withPend(lsGet(RECENT_KEY) || []), searching: true, err: msg || '' };
+  if (t !== scrTok) return;
+  showScreen('classes');
+  try {
+    const found = await findClasses();
+    const key = c => c.folderId + '|' + c.file, fMap = new Map(found.map(f => [key(f), f]));
+    const recent = lsGet(RECENT_KEY) || [];
+    // zuerst die zuletzt geöffneten (auch wenn die Suche sie noch nicht findet), dann alle übrigen
+    const list = [...recent.map(r => ({ ...r, ...(fMap.get(key(r)) || {}) })),
+                  ...found.filter(f => !recent.some(r => key(r) === key(f))).sort((a, b) => (a.path || a.file).localeCompare(b.path || b.file, 'de'))];
+    const l2 = await withPend(list);
+    if (t !== scrTok) return;
+    scr.classes = { list: l2, searching: false, err: msg || '' };
+  } catch (e) {
+    if (t !== scrTok) return;
+    if (e.name === 'AuthError') return needLogin();
+    scr.classes.searching = false; scr.classes.err = errText(e);
+  }
+  if (t === scrTok && $('#setup').dataset.kind === 'classes') showScreen('classes');
+}
+
+async function browseTo(path) {
+  const t = ++scrTok;
+  scr.browse = { path, items: [], loading: true, err: '' };
+  showScreen('browse');
+  const cur = path[path.length - 1];
+  try {
+    const items = await graphAll((cur.id === 'root' ? '/me/drive/root' : `/me/drive/items/${encodeURIComponent(cur.id)}`) + '/children?$select=id,name,folder,file&$top=200', 20);
+    if (t !== scrTok) return;
+    scr.browse.items = items.filter(i => i.folder || (i.file && isMaFile(i.name)))
+      .sort((a, b) => (a.folder ? 1 : 0) - (b.folder ? 1 : 0) || a.name.localeCompare(b.name, 'de'));
+  } catch (e) {
+    if (t !== scrTok) return;
+    if (e.name === 'AuthError') return needLogin();
+    scr.browse.err = errText(e);
+  }
+  scr.browse.loading = false;
+  if (t === scrTok && $('#setup').dataset.kind === 'browse') showScreen('browse');
+}
+
+/* Klasse öffnen (vorher die Änderungen der bisherigen Klasse speichern) */
+async function openClass(c) {
+  if (store && book && store.key === 'cloud:' + c.folderId && (!c.file || c.file === xlsxName)) { scrTok++; showScreen(null); renderAll(); return; }
+  scrTok++;
+  while (saving) await sleep(100);
+  if (store && hasPending()) await flush();
+  clearTimeout(saveTimer); clearTimeout(retryTimer); saveAgain = false;
+  store = cloudStore(c); xlsxName = c.file || null; book = null; knownVer = 0;
+  undoStack = []; detailKey = null; conflicts = 0; authLost = false;
+  setStatus('', '');
+  pending = await DB.get('pending:' + store.key) || emptyPending();
+  selArt = loadArt() || selArt;
+  await openFolder();
+}
+
+/* Anmeldung abgelaufen: wenn möglich gleich still erneuern (kurzer Umweg über Microsoft), sonst Hinweis */
+async function needLogin() {
+  authLost = true;
+  if (book) setStatus('warn', '⚠ Bitte neu anmelden – hier tippen');
+  const online = await reachable();
+  const lastTry = Number(sessionStorage.getItem(SILENT_KEY) || 0);
+  if (!online || $('#dlg').open || Date.now() - lastTry < 120e3) {
+    if (!book) showScreen(online ? 'login' : 'error', online ? 'Bitte wieder anmelden.' : errText(netErr()));
+    return;
+  }
+  try { sessionStorage.setItem(SILENT_KEY, String(Date.now())); } catch (e) {}
+  await login(true);
+}
+async function reachable() {
+  try { await fetch(MS.redirect, { method: 'HEAD', cache: 'no-store' }); return true; } catch (e) { return false; }
+}
+
+async function logout() {
+  if (hasPending()) await flush();
+  const warn = hasPending() ? 'Einige Einträge sind noch nicht in OneDrive gespeichert. Sie bleiben auf diesem Gerät und werden gespeichert, sobald die Klasse nach der nächsten Anmeldung wieder geöffnet wird. ' : '';
+  if (!await confirmDlg('Abmelden', warn + 'Die App meldet sich von Microsoft ab und vergisst die Klassenliste auf diesem Gerät. Zum Weiterarbeiten ist wieder eine Anmeldung nötig.', 'Abmelden')) return;
+  lsSet(AUTH_KEY, null); lsSet(LAST_KEY, null); lsSet(RECENT_KEY, null);
+  leaving = true;
+  location.assign(MS.authority + '/logout?' + new URLSearchParams({ post_logout_redirect_uri: MS.redirect }));
+}
+
+async function initCloud() {
+  $('#mFolder').textContent = 'Andere Klasse wählen …';
+  $('#mLogout').hidden = false;
+  $('#clsName').classList.add('pick');
+  showScreen('loading');
+  auth = lsGet(AUTH_KEY);
+  let msg = '';
+  try { const r = await handleRedirect(); if (r) msg = r.msg; }
+  catch (e) { msg = errText(e); }
+  if (msg || !auth || !auth.rt) { showScreen('login', msg); return; }
+  // Spätestens nach 24 Stunden verlangt Microsoft eine neue Anmeldung: vorher still erneuern, solange noch nichts offen ist
+  if (auth.since && Date.now() - auth.since > RELOGIN_AFTER && await reachable()) {
+    try { sessionStorage.setItem(SILENT_KEY, String(Date.now())); } catch (e) {}
+    return login(true);
+  }
+  const last = lsGet(LAST_KEY);
+  if (last) await openClass(last); else await showClasses();
+}
+
+/* ---------- Start ---------- */
+async function init() {
+  $('#datum').value = todayStr(); updateHeute();
+  bindEvents();
+  renderGrades(); renderArten();
+  if (CLOUD) {
+    try { await DB.open(); } catch (e) { showScreen('error', 'Der Browser-Speicher ist nicht verfügbar: ' + e); return; }
+    return initCloud();
+  }
+  if (!('showDirectoryPicker' in window)) { showScreen('unsupported'); return; }
+  showScreen('loading');
+  try { await DB.open(); } catch (e) { showScreen('error', 'Der Browser-Speicher ist nicht verfügbar: ' + e); return; }
+  const conn = await DB.get(PAGE_KEY);
+  pending = await DB.get('pending:' + PAGE_KEY) || emptyPending();
+  if (conn && conn.dir) {
+    store = localStore(conn.dir); xlsxName = conn.xlsxName || null;
+    let perm = 'prompt';
+    try { perm = await conn.dir.queryPermission({ mode: 'readwrite' }); } catch (e) {}
+    if (perm === 'granted') await openFolder(); else showScreen('permission');
+  } else showScreen('connect');
+}
+
+/* ---------- Start- und Hinweisseiten ---------- */
+function showScreen(kind, msg) {
+  const s = $('#setup');
+  s.hidden = !kind;
+  s.dataset.kind = kind || '';
+  $('#plan').hidden = !!kind || !book;
+  $('#editHint').hidden = true;
+  if (!kind) return;
+  const folder = EXPECTED_FOLDER ? `<b>${esc(EXPECTED_FOLDER)}</b>` : 'in dem diese Datei liegt';
+  const other = CLOUD ? 'Andere Klasse wählen' : 'Anderen Ordner verbinden';
+  let h = '';
+  if (kind === 'loading') {
+    h = `<h2>Wird geladen …</h2><p class="muted">${CLOUD ? 'Verbindung zu OneDrive wird hergestellt.' : 'Verbindung zum Klassenordner wird hergestellt.'}</p>`;
+  } else if (kind === 'login') {
+    h = `<h2>Mitarbeit</h2>
+      <p>Die App speichert die Mitarbeit in die Excel-Dateien der Klassenordner auf OneDrive, also in dieselben Dateien wie am PC. Dazu einmal mit dem Microsoft-Konto anmelden, in dessen OneDrive die Klassenordner liegen.</p>
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+      <p><button class="primary big" id="btnLogin">Mit Microsoft anmelden</button></p>
+      <p class="muted">Beim ersten Mal fragt Microsoft, ob die App auf die Dateien in OneDrive zugreifen darf. Diese Webseite enthält nur das Programm. Die Einträge gehen direkt vom Gerät in die Excel-Datei auf OneDrive.</p>`;
+  } else if (kind === 'classes') {
+    const c = scr.classes, curKey = store && book ? store.key : '';
+    h = `<h2>Klasse wählen</h2>`;
+    if (c.list.length) h += `<div class="klist">${c.list.map((k, i) => `<button data-k="${i}"${'cloud:' + k.folderId === curKey ? ' class="cur"' : ''}>
+        <b>${esc(classOfFile(k.file))}</b><small>${esc(k.path || k.label || k.file)}${k.pend ? ' · <span class="pend">Einträge noch nicht gespeichert</span>' : ''}</small></button>`).join('')}</div>`;
+    else if (!c.searching) h += `<p>Im OneDrive wurde keine Mitarbeits-Datei („Mitarbeit_….xlsx“) gefunden.</p>`;
+    if (c.searching) h += `<p class="muted">OneDrive wird durchsucht …</p>`;
+    if (c.err) h += `<p class="err">${esc(c.err)}</p>`;
+    h += `<div class="btnrow"><button id="btnBrowse">Ordner durchblättern …</button>${book ? `<button id="btnBack">Zurück zu ${esc(book.className)}</button>` : ''}</div>
+      <p class="muted">Gesucht wird nach Dateien „Mitarbeit_….xlsx“. Ganz neu angelegte Dateien findet die Suche manchmal erst nach einigen Minuten, dann über „Ordner durchblättern“ öffnen. Dort lässt sich auch ein Ordner als neue Klasse einrichten.</p>`;
+  } else if (kind === 'browse') {
+    const b = scr.browse, cur = b.path[b.path.length - 1];
+    h = `<h2>Ordner durchblättern</h2><div class="crumbs">${b.path.map((p, i) => (i ? '› ' : '') + `<button data-crumb="${i}">${esc(p.name)}</button>`).join(' ')}</div>`;
+    if (b.loading) h += '<p class="muted">Wird geladen …</p>';
+    else if (b.err) h += `<p class="err">${esc(b.err)}</p>`;
+    else {
+      if (b.items.length) h += `<div class="klist">${b.items.map((it, i) => it.folder
+        ? `<button data-item="${i}"><b>📁 ${esc(it.name)}</b></button>`
+        : `<button data-item="${i}"><b>${esc(classOfFile(it.name))}</b><small>${esc(it.name)} öffnen</small></button>`).join('')}</div>`;
+      else h += '<p class="muted">Hier gibt es keine Unterordner und keine Mitarbeits-Datei.</p>';
+      if (b.path.length > 1 && !b.items.some(it => it.file)) h += `<p><button class="primary" id="btnHere">„${esc(cur.name)}“ als Klassenordner einrichten</button></p>
+        <p class="muted">Danach wird der Sitzplan eingelesen und die Excel-Datei in diesem Ordner angelegt.</p>`;
+    }
+    h += `<div class="btnrow"><button id="btnClasses">Zurück zur Klassenliste</button></div>`;
+  } else if (kind === 'unsupported') {
+    h = `<h2>Bitte in Edge oder Chrome öffnen</h2><p>Dieser Browser kann nicht direkt in den Klassenordner speichern. Bitte die Datei mit <b>Microsoft Edge</b> oder <b>Google Chrome</b> öffnen (Rechtsklick auf die Datei → „Öffnen mit“).</p>`;
+  } else if (kind === 'connect') {
+    h = `<h2>Klassenordner verbinden</h2>
+      <p>Diese Datei speichert die Mitarbeit direkt in eine Excel-Datei im Klassenordner. Dazu braucht sie einmalig die Erlaubnis für den Ordner ${folder}.</p>
+      <ol><li>Auf „Ordner auswählen“ klicken.</li><li>Den Klassenordner ${folder} öffnen und „Ordner auswählen“ bestätigen.</li><li>Die Frage nach dem Bearbeiten mit „Dateien bearbeiten“ bzw. „Zulassen“ beantworten.</li></ol>
+      <p><button class="primary big" id="btnConnect">Ordner auswählen</button></p>`;
+  } else if (kind === 'permission') {
+    h = `<h2>Zugriff erlauben</h2>
+      <p>Der Browser fragt aus Sicherheitsgründen bei jedem Start nach, ob diese Datei im Ordner <b>${esc(store ? store.name : '')}</b> speichern darf.</p>
+      <p><button class="primary big" id="btnGrant">Zugriff erlauben und starten</button></p>
+      <p class="muted">Tipp: Bietet der Browser „Bei jedem Besuch zulassen“ an, entfällt diese Frage künftig.</p>
+      <p class="muted"><a href="#" id="lnkOther">Anderen Ordner verbinden</a></p>`;
+  } else if (kind === 'noplan') {
+    h = `<h2>Sitzplan laden</h2>
+      <p>Im Ordner <b>${esc(store ? store.name : '')}</b> gibt es noch keine Mitarbeits-Datei. Zuerst den Sitzplan der Klasse einlesen (WebUntis-PDF oder ein Bild). Danach wird die Excel-Datei im Ordner angelegt.</p>
+      <p><button class="primary big" id="btnSetup">Sitzplan wählen</button>${CLOUD ? ' <button id="btnConnect">Andere Klasse wählen</button>' : ''}</p>`;
+  } else if (kind === 'error') {
+    h = `<h2>Problem beim Öffnen</h2><p>${esc(msg || '')}</p><p><button class="primary big" id="btnRetry">Nochmals versuchen</button> <button id="btnConnect">${other}</button></p>`;
+  }
+  s.innerHTML = h;
+  const on = (id, fn) => { const el = s.querySelector('#' + id); if (el) el.onclick = e => { e.preventDefault(); fn(); }; };
+  on('btnConnect', connectFolder);
+  on('lnkOther', connectFolder);
+  on('btnGrant', grantPermission);
+  on('btnSetup', async () => { try { setupNew(await listFiles()); } catch (e) { info('Fehler', `<p>${esc(errText(e))}</p>`); } });
+  on('btnRetry', () => store ? openFolder() : location.reload());
+  on('btnLogin', () => login(false));
+  on('btnBrowse', () => browseTo([{ id: 'root', name: 'OneDrive' }]));
+  on('btnClasses', () => showClasses());
+  on('btnBack', () => { scrTok++; showScreen(null); renderAll(); });
+  on('btnHere', () => { const p = scr.browse.path; openClass({ folderId: p[p.length - 1].id, file: null, label: p[p.length - 1].name, path: p.slice(1).map(x => x.name).join(' › ') }); });
+  s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => openClass(scr.classes.list[+b.dataset.k]));
+  s.querySelectorAll('[data-crumb]').forEach(b => b.onclick = () => browseTo(scr.browse.path.slice(0, +b.dataset.crumb + 1)));
+  s.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
+    const it = scr.browse.items[+b.dataset.item], p = scr.browse.path, cur = p[p.length - 1];
+    if (it.folder) browseTo([...p, { id: it.id, name: it.name }]);
+    else openClass({ folderId: cur.id, file: it.name, label: cur.name, path: p.slice(1).map(x => x.name).join(' › ') });
+  });
+  renderHeader(); renderSide(); renderFoot();
+}
+
+async function connectFolder() {
+  if (CLOUD) return showClasses();
+  if (hasPending() && !await confirmDlg('Anderen Ordner verbinden', 'Es gibt Änderungen, die noch nicht in Excel gespeichert sind. Diese gehen verloren. Trotzdem fortfahren?', 'Fortfahren', true)) return;
+  let d;
+  try { d = await window.showDirectoryPicker({ id: 'mitarbeit-klasse', mode: 'readwrite' }); }
+  catch (e) { if (e.name !== 'AbortError') toast('Ordner konnte nicht geöffnet werden: ' + e.message); return; }
+  if (EXPECTED_FOLDER && d.name !== EXPECTED_FOLDER) {
+    if (!await confirmDlg('Anderer Ordner?', `Diese Datei liegt im Ordner <b>${esc(EXPECTED_FOLDER)}</b>, gewählt wurde aber <b>${esc(d.name)}</b>. Trotzdem diesen Ordner verwenden?`, 'Ja, verwenden')) return;
+  }
+  store = localStore(d); xlsxName = null; book = null; knownVer = 0;
+  pending = emptyPending(); await persistPending();
+  await saveConn();
+  await openFolder();
+}
+
+async function grantPermission() {
+  let perm = 'denied';
+  try { perm = await store.dir.requestPermission({ mode: 'readwrite' }); } catch (e) {}
+  if (perm === 'granted') await openFolder();
+  else toast('Ohne Erlaubnis kann nicht im Ordner gespeichert werden.');
+}
+
+const listFiles = () => store.list();
+
+async function openFolder() {
+  busy(true, CLOUD ? 'Excel-Datei wird aus OneDrive geladen …' : 'Klassenordner wird gelesen …');
+  try {
+    const files = await listFiles();
+    let name = xlsxName && files.some(f => f.name === xlsxName) ? xlsxName : null;
+    if (!name) {
+      const cands = files.filter(f => f.kind === 'file' && isMaFile(f.name));
+      if (cands.length === 1) name = cands[0].name;
+      else if (cands.length > 1) {
+        busy(false);
+        name = await chooseDlg('Excel-Datei wählen', 'Im Ordner liegen mehrere Mitarbeits-Dateien. Welche gehört zu dieser Klasse?', cands.map(c => c.name));
+        if (!name) { showScreen('noplan'); return; }
+      }
+    }
+    if (!name) { busy(false); showScreen('noplan'); return; }
+    xlsxName = name; await saveConn();
+    const r = await store.read(name);
+    const fresh = await readBook(r.buf);
+    knownVer = r.ver;
+    book = applyPending(fresh);
+    busy(false);
+    refreshImg(); mode = 'enter'; showScreen(null); renderAll();
+    // Datei aus einer älteren Version (ohne Blatt „Arten“): gleich im neuen Aufbau speichern
+    if (hasPending() || fresh.upgrade) flush(); else setStatus('ok', '✓ Excel-Datei geladen');
+    const notes = [];
+    if (fresh.migrated.length) notes.push(`Auf die neuen Standardwerte umgestellt: ${fresh.migrated.join(', ')}.`);
+    if (fresh.badRows) notes.push(`${pl(fresh.badRows, 'Zeile', 'Zeilen')} im Blatt „Einträge“ ohne gültiges Datum, Namen, Bewertung oder Art – bleiben unverändert erhalten, zählen aber nicht in der App.`);
+    if (notes.length) toast(notes.join(' '));
+    if (!book.imgBytes) {
+      await info('Sitzplan fehlt', '<p>In der Excel-Datei ist kein Sitzplan gespeichert. Bitte über „Mehr → Sitzplan ersetzen“ den Sitzplan neu laden. Die Einträge bleiben erhalten.</p>');
+    }
+  } catch (e) {
+    busy(false); console.error(e);
+    if (CLOUD) {
+      if (e.name === 'AuthError') { showScreen('loading'); return needLogin(); }
+      if (e.status === 404) { forgetClass(store.info); return showClasses('Der Klassenordner „' + store.name + '“ wurde nicht gefunden (verschoben, umbenannt oder gelöscht?). Bitte die Klasse neu wählen.'); }
+      return showScreen('error', e.name === 'NetworkError' ? errText(e) : 'Die Excel-Datei konnte nicht gelesen werden: ' + (e.message || e));
+    }
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') showScreen('permission');
+    else if (e.name === 'NotFoundError') showScreen('error', 'Der Klassenordner wurde nicht gefunden (verschoben oder umbenannt?). Bitte den Ordner neu verbinden.');
+    else showScreen('error', 'Die Excel-Datei konnte nicht gelesen werden: ' + (e.message || e));
+  }
+}
+
+/* Neue Klasse in diesem Ordner anlegen */
+async function setupNew(files) {
+  let res = null;
+  const old = await loadOldClasses();
+  if (old.length) {
+    const f = (EXPECTED_FOLDER || (store && store.name) || '').toLowerCase();
+    let pre = old.findIndex(c => f && (f.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(f)));
+    const r = await modal({ title: 'Daten der ersten Version übernehmen?', body: `<p>In diesem Browser sind noch Daten aus der ersten Version gespeichert. Sollen Sitzplan und Einträge einer Klasse in diesen Ordner übernommen werden?</p>
+      <select id="oldSel">${old.map((c, i) => `<option value="${i}"${i === pre ? ' selected' : ''}>${esc(c.name)} – ${pl(c.entries.length, 'Eintrag', 'Einträge')}</option>`).join('')}</select>`,
+      buttons: [{ v: 'ok', t: 'Übernehmen', cls: 'primary' }, { v: 'no', t: 'Nein, Sitzplan neu laden' }] });
+    if (r.v === 'ok') {
+      const c = old[+r.d.querySelector('#oldSel').value];
+      res = { img: c.img, students: c.students, className: c.name, source: c.source, entries: c.entries };
+    }
+  }
+  if (!res) {
+    const plans = files.filter(f => f.kind === 'file' && /\.(pdf|png|jpe?g)$/i.test(f.name))
+                       .sort((a, b) => (/sitzplan/i.test(b.name) ? 1 : 0) - (/sitzplan/i.test(a.name) ? 1 : 0));
+    const file = await pickPlanFile(plans);
+    if (!file) { showScreen('noplan'); return; }
+    res = await importFileSafe(file);
+    if (!res) { showScreen('noplan'); return; }
+  }
+  const guess = res.className || EXPECTED_FOLDER || store.name;
+  const className = await ask('Neue Klasse', res.students.length ? `${pl(res.students.length, 'Platz', 'Plätze')} erkannt. Name der Klasse:` : 'Name der Klasse:', guess);
+  if (!className) { showScreen('noplan'); return; }
+
+  const nb = { className, grades: GR.map(g => ({ val: g.val, label: '' })), types: copyTypes(DEFAULT_TYPES), entries: [], badRows: 0 };
+  await setPlanFromImport(nb, res);
+  const art0 = defaultArt(nb.types);
+  nb.entries = (res.entries || []).map((e, i) => ({ id: uid(), date: e.date, name: e.name, art: art0, g: e.g, note: e.note || '', ts: e.ts || i }));
+
+  const names = new Set(files.map(f => f.name.toLowerCase()));
+  let fn = 'Mitarbeit_' + className.replace(/[\\/:*?"<>|]+/g, '_').trim() + '.xlsx', k = 2;
+  while (names.has(fn.toLowerCase())) fn = fn.replace(/( \(\d+\))?\.xlsx$/i, ` (${k++}).xlsx`);
+  xlsxName = fn; book = nb; knownVer = 0;
+  pending = emptyPending(); pending.plan = snapshotPlan(); await persistPending(); await saveConn();
+  refreshImg(); mode = res.students.length ? 'enter' : 'edit';
+  showScreen(null); renderAll();
+  await flush();
+  if (!res.students.length) info('Plätze einzeichnen', '<p>Auf diesem Sitzplan wurden keine Plätze automatisch erkannt. Bitte über jedes Kind ein Rechteck ziehen und den Namen eingeben. Danach „Fertig“ drücken.</p>');
+  else toast(`Excel-Datei „${xlsxName}“ im Ordner angelegt. Plätze bitte kurz kontrollieren.`);
+}
+
+async function pickPlanFile(plans) {
+  if (plans.length) {
+    const r = await modal({ title: 'Sitzplan wählen', body: `<p>Welche Datei im Klassenordner ist der Sitzplan?</p>${plans.map((p, i) =>
+      `<label class="radio"><input type="radio" name="pl" value="${i}"${i === 0 ? ' checked' : ''}> ${esc(p.name)}</label>`).join('')}`,
+      buttons: [{ v: 'ok', t: 'Einlesen', cls: 'primary' }, { v: 'cancel', t: 'Abbrechen' }, '|', { v: 'other', t: 'Andere Datei …' }] });
+    if (r.v === 'ok') {
+      busy(true, 'Sitzplan wird geladen …');
+      let f = null;
+      try { f = await plans[+r.d.querySelector('input[name=pl]:checked').value].get(); }
+      catch (e) { busy(false); await info('Datei konnte nicht geladen werden', `<p>${esc(errText(e))}</p>`); }
+      busy(false);
+      return f;
+    }
+    if (r.v !== 'other') return null;
+  }
+  return await pickLocalFile();
+}
+function pickLocalFile() {
+  return new Promise(res => {
+    const inp = $('#fileInput'); inp.value = '';
+    inp.onchange = () => res(inp.files[0] || null);
+    inp.oncancel = () => res(null);
+    inp.click();
+  });
+}
+
+async function importFileSafe(file) {
+  busy(true, 'Sitzplan wird eingelesen …');
+  try {
+    const r = /\.pdf$/i.test(file.name) || file.type === 'application/pdf' ? await importPdf(await file.arrayBuffer()) : await importImage(file);
+    busy(false); return r;
+  } catch (err) {
+    busy(false); console.error(err);
+    await info('Einlesen fehlgeschlagen', `<p>${esc(err && err.message || err)}</p><p class="muted">PDFs werden mit pdf.js gelesen, das dabei aus dem Internet geladen wird. Ohne Internet kann stattdessen ein Bild (Screenshot/Foto) des Sitzplans geladen werden.</p>`);
+    return null;
+  }
+}
+
+async function setPlanFromImport(b, res) {
+  const { bytes, type } = dataURLtoBytes(res.img);
+  b.imgBytes = bytes; b.imgType = type;
+  const dim = await imageSize(bytes, type);
+  b.imgW = dim.w; b.imgH = dim.h;
+  b.source = res.source;
+  b.students = res.students.map(s => ({ id: uid(), name: s.name, x: s.x, y: s.y, w: s.w, h: s.h }));
+}
+
+/* Daten aus Version 1 (alles im Browser gespeichert) für die Übernahme lesen */
+async function loadOldClasses() {
+  try {
+    if (indexedDB.databases) { const dbs = await indexedDB.databases(); if (!dbs.some(d => d.name === 'mitarbeit-app')) return []; }
+    const old = makeDB('mitarbeit-app'); await old.open();
+    const classes = await old.get('classes') || [];
+    const out = [];
+    for (const c of classes) {
+      const img = await old.get('img:' + c.id); if (!img) continue;
+      const ents = await old.get('entries:' + c.id) || [];
+      out.push({
+        name: c.name, source: c.source, img,
+        students: (c.students || []).map(s => ({ name: s.name, x: s.x, y: s.y, w: s.w, h: s.h })),
+        entries: ents.map(e => ({ date: e.date, name: ((c.students || []).find(s => s.id === e.sid) || e).name, g: e.g, note: e.note || '', ts: e.ts }))
+      });
+    }
+    old.db.close();
+    return out;
+  } catch (e) { return []; }
+}
+
+/* ---------- Änderungen und Speichern ---------- */
+function applyOps(b, ops) {
+  for (const op of ops) {
+    if (op.t === 'add') { if (!b.entries.some(e => e.id === op.e.id)) b.entries.push({ art: defaultArt(b.types), ...op.e }); }
+    else if (op.t === 'del') b.entries = b.entries.filter(e => e.id !== op.id);
+    else if (op.t === 'upd') { const e = b.entries.find(x => x.id === op.id); if (e) Object.assign(e, op.f); }
+    else if (op.t === 'ren') b.entries.forEach(e => { if (e.name === op.from) e.name = op.to; });
+    else if (op.t === 'aren') b.entries.forEach(e => { if (!e.bad && e.art === op.from) e.art = op.to; });
+    else if (op.t === 'clear') b.entries = [];
+  }
+  return b;
+}
+function applyPending(b) {
+  applyOps(b, pending.ops);
+  if (pending.plan) Object.assign(b, JSON.parse(JSON.stringify({ ...pending.plan, imgBytes: undefined })), { imgBytes: pending.plan.imgBytes });
+  if (pending.grades) b.grades = pending.grades.map(g => ({ ...g }));
+  if (pending.types) b.types = copyTypes(pending.types);
+  return b;
+}
+const snapshotPlan = () => ({
+  className: book.className, source: book.source, imgW: book.imgW, imgH: book.imgH, imgType: book.imgType, imgBytes: book.imgBytes,
+  students: book.students.map(s => ({ ...s }))
+});
+
+function doOp(op) {
+  applyOps(book, [op]);
+  pending.ops.push(op);
+  persistPending(); scheduleSave();
+  renderHotspots(); renderSide();
+}
+function planChanged() {
+  pending.plan = snapshotPlan();
+  persistPending(); scheduleSave();
+  renderAll();
+}
+
+function scheduleSave(ms = 1200) {
+  setStatus('pending', '• wird gespeichert …');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, ms);
+}
+
+async function flush() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!store || !book || !xlsxName) return;
+  if (saving) { saveAgain = true; return; }
+  saving = true;
+  const S = store, name = xlsxName;
+  setStatus('busy', 'speichert …');
+  try {
+    let st = await S.stat(name);
+    if (store !== S) return;                    // inzwischen andere Klasse geöffnet
+    if (knownVer && st && st.size > 0 && st.ver !== knownVer) {
+      // Datei wurde inzwischen außerhalb geändert (in Excel oder auf einem anderen Gerät): neu einlesen, eigene Änderungen darüberlegen
+      const r = await S.read(name);
+      if (store !== S) return;
+      const fresh = await readBook(r.buf);
+      if (!fresh.imgBytes && !pending.plan) pending.plan = snapshotPlan();
+      book = applyPending(fresh);
+      st = { ver: r.ver, size: r.buf.byteLength };
+      refreshImg(); renderAll();
+    }
+    const nOps = pending.ops.length, planSnap = pending.plan, gradesSnap = pending.grades, typesSnap = pending.types;
+    const bytes = buildXlsx(book);
+    const ver = await S.write(name, bytes, st ? st.ver : null);
+    if (store !== S) return;
+    knownVer = ver;
+    pending.ops = pending.ops.slice(nOps);
+    if (pending.plan === planSnap) pending.plan = null;
+    if (pending.grades === gradesSnap) pending.grades = null;
+    if (pending.types === typesSnap) pending.types = null;
+    await persistPending();
+    clearTimeout(retryTimer);
+    conflicts = 0; authLost = false;
+    setStatus('ok', '✓ gespeichert ' + hhmm());
+    if (hasPending()) saveAgain = true;
+  } catch (e) {
+    console.error(e);
+    if (store !== S) return;
+    let msg, kind = 'warn', wait = 8000;
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') msg = '⚠ Kein Zugriff auf den Ordner – hier klicken';
+    else if (e.name === 'AuthError') msg = '⚠ Bitte neu anmelden – hier tippen';
+    else if (e.name === 'NetworkError') msg = '⚠ Keine Verbindung – Einträge bleiben am Gerät und werden nachgereicht';
+    else if (e.status === 412 && ++conflicts < 6) { msg = '• Datei wurde gerade geändert – wird abgeglichen'; kind = 'pending'; wait = 400; }
+    else if (e.status === 423 || await S.locked(name).catch(() => false)) msg = '⚠ Excel-Datei ist geöffnet – wird gespeichert, sobald sie geschlossen ist';
+    else msg = '⚠ Speichern fehlgeschlagen – neuer Versuch läuft';
+    setStatus(kind, msg, (e.name || '') + ': ' + (e.message || e));
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(flush, wait);
+    if (e.name === 'AuthError') needLogin();
+  } finally {
+    saving = false;
+    if (saveAgain) { saveAgain = false; scheduleSave(300); }
+  }
+}
+
+/* Wurde die Excel-Datei außerhalb geändert (in Excel oder auf einem anderen Gerät)? Dann neu einlesen.
+   Gibt zurück, ob die Datei erreichbar war. */
+async function checkExternal(force) {
+  if (!store || !book || !xlsxName || saving) return false;
+  if (hasPending()) { if (force) await flush(); return false; }
+  const S = store;
+  try {
+    const st = await S.stat(xlsxName);
+    if (store !== S || saving || hasPending()) return true;
+    if (force || (st && st.ver !== knownVer)) {
+      const r = await S.read(xlsxName);
+      if (store !== S || saving || hasPending()) return true;
+      const fresh = await readBook(r.buf);
+      book = fresh; knownVer = r.ver;
+      refreshImg(); renderAll();
+      setStatus('ok', '✓ neu eingelesen ' + hhmm());
+      if (!force) toast('Die Excel-Datei wurde geändert und neu eingelesen.');
+      if (fresh.upgrade) scheduleSave(300);   // Datei aus einer älteren Version: im neuen Aufbau speichern
+    }
+    return true;
+  } catch (e) {
+    if (e.name === 'AuthError') needLogin();   // sonst z. B. noch keine Erlaubnis oder keine Verbindung
+    return false;
+  }
+}
+
+/* Zurück in die App (anderes Fenster, Handy entsperrt): neu einlesen; nach fast 24 Stunden Anmeldung still erneuern */
+async function onResume() {
+  updateHeute();
+  if (hasPending()) { flush(); return; }
+  const ok = await checkExternal(false);
+  if (CLOUD && ok && auth && auth.since && Date.now() - auth.since > RELOGIN_AFTER && !$('#dlg').open && !hasPending()) {
+    try { sessionStorage.setItem(SILENT_KEY, String(Date.now())); } catch (e) {}
+    login(true);
+  }
+}
+
+function setStatus(kind, text, detail) {
+  const el = $('#saveState');
+  el.className = 'save ' + kind;
+  const m = /^([✓•⚠])\s*(.*)$/.exec(text || '');
+  el.innerHTML = text ? `<b>${m ? m[1] : '↻'}</b><span> ${esc(m ? m[2] : text)}</span>` : '';
+  el.title = (detail ? detail + '\n' : '') + (xlsxName ? 'Excel-Datei: ' + xlsxName : '');
+  if (matchMedia('(max-width:900px)').matches) fitPlan();
+}
+function updateHeute() { $('#btnHeute').classList.toggle('same', $('#datum').value === todayStr()); }
+
+/* ---------- Darstellung ---------- */
+function renderAll() { renderHeader(); renderPlan(); renderSide(); renderFoot(); }
+
+function renderHeader() {
+  $('#clsName').textContent = book ? book.className : 'Mitarbeit';
+  document.title = book ? 'Mitarbeit ' + book.className : 'Mitarbeit';
+  $('#btnModus').disabled = !book;
+  renderArten();
+}
+
+/* Mitarbeitsart: immer genau eine ausgewählt, bleibt eingestellt */
+function renderArten() {
+  const types = book ? book.types : DEFAULT_TYPES;
+  if (!types.some(t => t.sym === selArt)) selArt = defaultArt(types);
+  const cur = types.find(t => t.sym === selArt);
+  $('#arten').title = `Mitarbeitsart wählen (Tasten ${types.map(t => t.sym).join(', ')})`;
+  $('#arten').innerHTML = types.map(t =>
+    `<button data-a="${esc(t.sym)}"${t.sym === selArt ? ' class="on"' : ''} title="${esc(t.name)} (Taste ${esc(t.sym)})">${esc(t.sym)}</button>`).join('')
+    + `<span class="artname">Mitarbeitsart<b>${esc(cur.name)}</b></span>`;
+}
+
+function renderGrades() {
+  const box = $('#grades');
+  box.innerHTML = GR.map((g, i) => {
+    const lab = book && book.grades[i] ? book.grades[i].label : '';
+    return `<button class="bg${i}${selGrade === i ? ' on' : ''}" data-g="${i}" title="${esc(g.sym + (lab ? ' – ' + lab : ''))} (Taste ${i + 1})">${esc(g.sym === '-' ? '−' : g.sym)}<kbd>${i + 1}</kbd></button>`;
+  }).join('');
+  box.classList.toggle('has-sel', selGrade !== null);
+}
+
+function refreshImg() {
+  if (imgURL) URL.revokeObjectURL(imgURL);
+  imgURL = book && book.imgBytes ? URL.createObjectURL(new Blob([book.imgBytes], { type: 'image/' + book.imgType })) : '';
+  $('#planImg').src = imgURL;
+}
+
+function renderPlan() {
+  const show = !!book && $('#setup').hidden;
+  $('#plan').hidden = !show;
+  document.body.classList.toggle('mode-edit', mode === 'edit');
+  document.body.classList.toggle('mode-enter', mode !== 'edit');
+  $('#editHint').hidden = !(show && mode === 'edit');
+  $('#btnModus').textContent = mode === 'edit' ? 'Fertig' : 'Sitzplan bearbeiten';
+  $('#btnModus').classList.toggle('primary', mode === 'edit');
+  if (!show) return;
+  $('#plan').classList.toggle('shownames', book.source !== 'pdf');
+  fitPlan();
+  renderHotspots();
+}
+
+/* Sitzplan so skalieren, dass er ganz in den freien Bereich passt */
+function fitPlan() {
+  const w = $('#planWrap'), hint = $('#editHint');
+  const hh = hint.hidden ? 0 : hint.offsetHeight + 8;
+  // schmaler Bildschirm (Handy): Sitzplan passt unter die mitlaufende Kopfzeile, darunter folgt die Liste
+  const narrow = matchMedia('(max-width:900px)').matches;
+  const avH = narrow ? window.innerHeight - $('header.bar').offsetHeight - 16 : w.clientHeight - 24;
+  w.style.setProperty('--planH', Math.max(200, avH - hh) + 'px');
+  w.style.setProperty('--planW', Math.max(200, w.clientWidth - (narrow ? 8 : 24)) + 'px');
+}
+window.addEventListener('resize', fitPlan);
+
+function renderHotspots() {
+  const box = $('#hotspots'); box.innerHTML = '';
+  if (!book) return;
+  const date = $('#datum').value;
+  for (const s of book.students) {
+    const el = document.createElement('div');
+    el.className = 'hs'; el.dataset.id = s.id; el.title = s.name;
+    el.style.left = s.x * 100 + '%'; el.style.top = s.y * 100 + '%';
+    el.style.width = s.w * 100 + '%'; el.style.height = s.h * 100 + '%';
+    const todays = book.entries.filter(e => !e.bad && e.name === s.name && e.date === date).sort((a, b) => a.ts - b.ts);
+    el.innerHTML = `<div class="chips">${todays.map(e => chip(e.g, e.art)).join('')}</div><div class="nm">${esc(s.name)}</div>`;
+    box.appendChild(el);
+  }
+}
+const chip = (sym, art) => {
+  const i = gi(sym);
+  return `<span class="chip bg${i}"${art ? ` title="${esc(artName(art))}"` : ''}>${art ? `<i>${esc(art)}</i>` : ''}${esc(sym === '-' ? '−' : sym)}</span>`;
+};
+
+function renderSide() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#tab-stunde').hidden = tab !== 'stunde';
+  $('#tab-uebersicht').hidden = tab !== 'uebersicht';
+  if (tab === 'stunde') renderStunde(); else renderUebersicht();
+}
+
+function renderStunde() {
+  const box = $('#tab-stunde');
+  if (!book) { box.innerHTML = '<p class="muted">Noch keine Klasse geladen.</p>'; return; }
+  const date = $('#datum').value;
+  const list = book.entries.filter(e => !e.bad && e.date === date).sort((a, b) => b.ts - a.ts);
+  let h = `<div class="sidehead"><b>${esc(fmtDate(date))}</b><span class="muted">${pl(list.length, 'Eintrag', 'Einträge')}</span></div>`;
+  if (!list.length) h += `<p class="muted">Noch keine Einträge für diese Stunde.<br>Bewertung oben wählen, dann auf ein Kind im Sitzplan klicken.</p>`;
+  for (const e of list) {
+    const i = gi(e.g);
+    const time = e.ts > 1e12 ? `<small>${hhmm(new Date(e.ts))}</small>` : '';
+    const types = book.types.some(t => t.sym === e.art) ? book.types : [...book.types, { sym: e.art, name: e.art }];
+    h += `<div class="ent" data-id="${e.id}">
+      <select class="g bg${i}" data-id="${e.id}" title="Bewertung ändern">${GR.map(g => `<option value="${esc(g.sym)}"${g.sym === e.g ? ' selected' : ''}>${esc(g.sym)}</option>`).join('')}</select>
+      <div class="who">${esc(e.name)}${time}</div>
+      <button class="del" data-id="${e.id}" title="Eintrag löschen">✕</button>
+      <div class="sub">
+        <select class="a" data-id="${e.id}" title="Mitarbeitsart ändern">${types.map(t => `<option value="${esc(t.sym)}"${t.sym === e.art ? ' selected' : ''}>${esc(t.sym)} · ${esc(t.name)}</option>`).join('')}</select>
+        <input type="text" class="note" data-id="${e.id}" placeholder="Notiz (optional) …" value="${esc(e.note)}">
+      </div>
+    </div>`;
+  }
+  box.innerHTML = h;
+}
+
+/* Je Kind: Durchschnitt je Mitarbeitsart und gewichteter Gesamtdurchschnitt.
+   Arten ohne Einträge zählen beim jeweiligen Kind nicht mit, die übrigen Gewichte werden entsprechend hochgerechnet. */
+function weighted(per) {
+  let ws = 0, s = 0;
+  book.types.forEach((t, k) => { const p = per[k]; if (p.n) { ws += Number(t.weight) || 0; s += (Number(t.weight) || 0) * p.sum / p.n; } });
+  return ws > 0 ? s / ws : null;
+}
+function computeStats() {
+  const map = new Map();
+  const inPlan = new Set(book.students.map(s => s.name));
+  const mk = (key, name) => ({ key, name, cnt: [0,0,0,0,0,0], n: 0, per: book.types.map(() => ({ n: 0, sum: 0 })) });
+  for (const s of book.students) map.set(s.name, mk(s.name, s.name));
+  for (const e of book.entries) {
+    const i = gi(e.g); if (e.bad || i < 0) continue;
+    if (!map.has(e.name)) map.set(e.name, mk(e.name, e.name + (inPlan.has(e.name) ? '' : ' (nicht im Plan)')));
+    const o = map.get(e.name); o.cnt[i]++; o.n++;
+    const k = book.types.findIndex(t => t.sym === e.art);
+    if (k >= 0) { o.per[k].n++; o.per[k].sum += Number(book.grades[i].val) || 0; }
+  }
+  const list = [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  list.forEach(o => o.w = weighted(o.per));
+  return list;
+}
+
+function renderUebersicht() {
+  const box = $('#tab-uebersicht');
+  if (!book) { box.innerHTML = '<p class="muted">Noch keine Klasse geladen.</p>'; return; }
+  const st = computeStats();
+  const valid = book.entries.filter(e => !e.bad);
+  const days = new Set(valid.map(e => e.date)).size;
+  let h = `<div class="sidehead"><b>${esc(book.className)}</b><span class="muted">${pl(valid.length, 'Eintrag', 'Einträge')} · ${pl(days, 'Tag', 'Tage')}</span></div>`;
+  h += `<table class="ov"><thead><tr><th>Name</th>${book.types.map(t => `<th title="${esc(t.name)}, Anteil ${fmtPct(shareOf(t, book.types))}">${esc(t.sym)}</th>`).join('')}<th title="gewichteter Durchschnitt">Ø gew.</th><th title="Anzahl Einträge">Σ</th></tr></thead><tbody>`;
+  for (const o of st) {
+    h += `<tr data-key="${esc(o.key)}"${o.key === detailKey ? ' class="sel"' : ''}><td title="${esc(o.name)}">${esc(o.name)}</td>`
+      + o.per.map(p => p.n ? `<td>${fmtNum(p.sum / p.n)}<small>${p.n}×</small></td>` : '<td class="z">–</td>').join('')
+      + `<td class="w">${o.w === null ? '–' : fmtNum(o.w)}</td><td>${o.n}</td></tr>`;
+  }
+  h += '</tbody></table>';
+  h += `<p class="muted legend">${book.types.map(t => `<b>${esc(t.sym)}</b> ${esc(t.name)} ${fmtPct(shareOf(t, book.types))}`).join(' · ')}<br>Je Art: Durchschnitt und Anzahl (1 = ++ … 6 = −). Ø gew.: Durchschnitte der Arten nach diesen Anteilen verrechnet.</p>`;
+  if (detailKey) {
+    const list = valid.filter(e => e.name === detailKey).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.ts - a.ts);
+    const o = st.find(x => x.key === detailKey);
+    const dist = o ? GR.map((g, i) => o.cnt[i] ? `${chip(g.sym)} ${o.cnt[i]}×` : '').filter(Boolean).join(' &nbsp;') : '';
+    h += `<div class="detail"><div class="sidehead"><b>${esc(detailKey)}</b><span class="muted">${pl(list.length, 'Eintrag', 'Einträge')}</span></div>`;
+    if (dist) h += `<p style="margin:0 0 6px">${dist}</p>`;
+    if (!list.length) h += '<p class="muted">Noch keine Einträge.</p>';
+    for (const e of list) h += `<div class="row"><span class="d">${esc(fmtDate(e.date))}</span>${chip(e.g, e.art)}<span>${esc(e.note)}</span></div>`;
+    h += '</div>';
+  } else h += '<p class="muted" style="margin-top:10px">Auf einen Namen klicken, um alle Einträge dieses Kindes zu sehen.</p>';
+  box.innerHTML = h;
+}
+
+function renderFoot() {
+  const who = CLOUD && auth && auth.user && auth.user.login ? `<br>Angemeldet als ${esc(auth.user.login)}.` : '';
+  $('#foot').innerHTML = book && store
+    ? (store.kind === 'cloud'
+      ? `Excel-Datei: <b>${esc(xlsxName)}</b> im OneDrive-Ordner „${esc(store.name)}“. Jeder Eintrag wird dort gespeichert.${who}`
+      : `Excel-Datei: <b>${esc(xlsxName)}</b> im Ordner „${esc(store.name)}“. Jeder Klick wird dort gespeichert.`)
+    : (CLOUD ? 'Noch keine Klasse geöffnet.' + who : 'Noch kein Klassenordner verbunden.');
+}
+
+/* ---------- Kleine UI-Helfer ---------- */
+let toastTimer = null;
+function toast(text, btnText, btnFn) {
+  $('#toastText').textContent = text;
+  const b = $('#toastBtn');
+  if (btnText) { b.hidden = false; b.textContent = btnText; b.onclick = () => { hideToast(); btnFn(); }; } else b.hidden = true;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, btnText ? 4500 : 6000);
+}
+function hideToast() { $('#toast').classList.remove('show'); }
+function busy(on, text) { $('#busy').hidden = !on; if (text) $('#busyText').textContent = text; }
+
+function modal({ title, body, buttons, onOpen }) {
+  return new Promise(res => {
+    const d = $('#dlg');
+    d.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3><div class="body">${body}</div><div class="btns">${
+      buttons.map(b => b === '|' ? '<span class="spacer"></span>' : `<button value="${b.v}" class="${b.cls || ''}">${esc(b.t)}</button>`).join('')}</div></form>`;
+    d.returnValue = '';
+    d.onclose = () => res({ v: d.returnValue, d });
+    d.showModal();
+    if (onOpen) { onOpen(d); return; }
+    const inp = d.querySelector('input[type=text]');
+    if (inp) { inp.focus(); inp.select(); }
+  });
+}
+async function ask(title, label, value) {
+  const r = await modal({ title, body: `<label>${esc(label)}<br><input type="text" id="askIn" value="${esc(value || '')}"></label>`,
+    buttons: [{ v: 'ok', t: 'OK', cls: 'primary' }, { v: 'cancel', t: 'Abbrechen' }] });
+  if (r.v !== 'ok') return null;
+  return r.d.querySelector('#askIn').value.trim() || null;
+}
+async function confirmDlg(title, text, okText, danger) {
+  const r = await modal({ title, body: `<p>${text}</p>`, buttons: [{ v: 'ok', t: okText || 'OK', cls: danger ? 'primary danger' : 'primary' }, { v: 'cancel', t: 'Abbrechen' }] });
+  return r.v === 'ok';
+}
+async function chooseDlg(title, text, options) {
+  const r = await modal({ title, body: `<p>${esc(text)}</p>${options.map((o, i) => `<label class="radio"><input type="radio" name="ch" value="${i}"${i === 0 ? ' checked' : ''}> ${esc(o)}</label>`).join('')}`,
+    buttons: [{ v: 'ok', t: 'OK', cls: 'primary' }, { v: 'cancel', t: 'Abbrechen' }] });
+  return r.v === 'ok' ? options[+r.d.querySelector('input[name=ch]:checked').value] : null;
+}
+async function info(title, html) { await modal({ title, body: html, buttons: [{ v: 'ok', t: 'OK', cls: 'primary' }] }); }
+
+/* ---------- Einträge ---------- */
+function addEntry(sid) {
+  if (selGrade === null) {
+    toast('Zuerst oben eine Bewertung wählen (++, +, b, ok, w, −).');
+    const g = $('#grades'); g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse');
+    return;
+  }
+  const s = book.students.find(x => x.id === sid); if (!s) return;
+  if (!book.types.some(t => t.sym === selArt)) selArt = defaultArt(book.types);
+  const e = { id: uid(), date: $('#datum').value || todayStr(), name: s.name, art: selArt, g: GR[selGrade].sym, note: '', ts: Date.now() };
+  undoStack.push(e.id);
+  doOp({ t: 'add', e });
+  const nel = document.querySelector(`.hs[data-id="${sid}"]`);
+  if (nel) { nel.classList.add('flash'); setTimeout(() => nel.classList.remove('flash'), 650); }
+  toast(`${s.name}: ${e.g} · ${artName(e.art)}  (${fmtShort(e.date)})`, 'Rückgängig', () => removeEntry(e.id, true));
+}
+
+function removeEntry(id, silent) {
+  const e = book.entries.find(x => x.id === id); if (!e) return;
+  const copy = { ...e };
+  doOp({ t: 'del', id });
+  if (!silent) toast(`Eintrag gelöscht (${copy.name}: ${copy.g} · ${artName(copy.art)})`, 'Wiederherstellen', () => doOp({ t: 'add', e: copy }));
+}
+
+function undo() {
+  while (undoStack.length) {
+    const id = undoStack.pop();
+    if (book.entries.some(e => e.id === id)) { removeEntry(id, true); toast('Letzter Eintrag rückgängig gemacht.'); return; }
+  }
+  toast('Nichts zum Rückgängigmachen.');
+}
+
+/* ---------- Ereignisse ---------- */
+function bindEvents() {
+  $('#grades').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.g; selGrade = selGrade === i ? null : i; renderGrades();
+  });
+  $('#arten').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    selArt = b.dataset.a; rememberArt(); renderArten();
+  });
+  document.addEventListener('keydown', e => {
+    if ($('#dlg').open || !book) return;
+    const t = e.target.tagName;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && t !== 'INPUT') { e.preventDefault(); undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); flush(); return; }
+    if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-6]$/.test(e.key)) { selGrade = +e.key - 1; renderGrades(); }
+    else if (e.key.length === 1 && book.types.some(x => x.sym === e.key.toUpperCase())) { selArt = e.key.toUpperCase(); rememberArt(); renderArten(); }
+    if (e.key === 'Escape') { selGrade = null; renderGrades(); }
+  });
+  $('#datum').onchange = () => { if (!$('#datum').value) $('#datum').value = todayStr(); updateHeute(); renderHotspots(); renderSide(); };
+  $('#btnHeute').onclick = () => { $('#datum').value = todayStr(); updateHeute(); renderHotspots(); renderSide(); };
+  $('#btnModus').onclick = () => { mode = mode === 'edit' ? 'enter' : 'edit'; renderPlan(); };
+  $('#clsName').onclick = () => { if (CLOUD) showClasses(); };
+  $('#saveState').onclick = async () => {
+    if (!store) return;
+    if (store.kind === 'cloud') { if (authLost) login(true); else flush(); return; }
+    let perm = 'granted';
+    try { perm = await store.dir.queryPermission({ mode: 'readwrite' }); if (perm !== 'granted') perm = await store.dir.requestPermission({ mode: 'readwrite' }); } catch (e) {}
+    if (perm === 'granted') flush();
+  };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderSide(); });
+
+  const menu = $('#menu');
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    menu.open = false; menuAction(b.dataset.act);
+  });
+  document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+
+  const ts = $('#tab-stunde');
+  ts.addEventListener('change', e => {
+    const id = e.target.dataset.id; if (!id) return;
+    if (e.target.classList.contains('g')) doOp({ t: 'upd', id, f: { g: e.target.value } });
+    if (e.target.classList.contains('a')) doOp({ t: 'upd', id, f: { art: e.target.value } });
+    if (e.target.classList.contains('note')) { const en = book.entries.find(x => x.id === id); if (en && en.note !== e.target.value) doOp({ t: 'upd', id, f: { note: e.target.value } }); }
+  });
+  ts.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('note')) e.target.blur(); });
+  ts.addEventListener('click', e => { const b = e.target.closest('.del'); if (b) removeEntry(b.dataset.id); });
+  $('#tab-uebersicht').addEventListener('click', e => {
+    const tr = e.target.closest('tbody tr'); if (!tr) return;
+    detailKey = detailKey === tr.dataset.key ? null : tr.dataset.key; renderUebersicht();
+  });
+
+  // Sitzplan: Klicks und Zeichnen
+  const ov = $('#hotspots');
+  let draw = null, drawJustEnded = false;
+  ov.addEventListener('click', e => {
+    if (drawJustEnded) { drawJustEnded = false; return; }
+    const hs = e.target.closest('.hs'); if (!hs) return;
+    if (mode === 'enter') addEntry(hs.dataset.id); else editStudent(hs.dataset.id);
+  });
+  ov.addEventListener('pointerdown', e => {
+    if (mode !== 'edit' || e.button !== 0 || e.target.closest('.hs')) return;
+    const r = ov.getBoundingClientRect();
+    draw = { r, x0: (e.clientX - r.left) / r.width, y0: (e.clientY - r.top) / r.height, el: document.createElement('div') };
+    draw.el.className = 'drawing'; ov.appendChild(draw.el);
+    ov.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  ov.addEventListener('pointermove', e => {
+    if (!draw) return;
+    const { r } = draw;
+    draw.x1 = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    draw.y1 = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    const x = Math.min(draw.x0, draw.x1), y = Math.min(draw.y0, draw.y1);
+    Object.assign(draw.el.style, { left: x * 100 + '%', top: y * 100 + '%', width: Math.abs(draw.x1 - draw.x0) * 100 + '%', height: Math.abs(draw.y1 - draw.y0) * 100 + '%' });
+  });
+  ov.addEventListener('pointerup', async () => {
+    if (!draw) return;
+    const d = draw; draw = null; d.el.remove();
+    if (d.x1 === undefined) return;
+    const x = Math.min(d.x0, d.x1), y = Math.min(d.y0, d.y1), w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
+    drawJustEnded = true; setTimeout(() => drawJustEnded = false, 50);
+    if (w * d.r.width < 12 || h * d.r.height < 12) return;
+    const name = await ask('Platz hinzufügen', 'Name der Schülerin / des Schülers', '');
+    if (!name) return;
+    book.students.push({ id: uid(), name, x, y, w, h });
+    planChanged();
+  });
+
+  // Excel-Datei außerhalb geändert? Beim Zurückkehren ins Fenster prüfen.
+  window.addEventListener('focus', () => { if (!CLOUD) checkExternal(false); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') onResume();
+    else if (hasPending()) flush();
+  });
+  window.addEventListener('online', () => { if (hasPending()) flush(); });
+  window.addEventListener('beforeunload', e => { if (hasPending() && !leaving) { flush(); e.preventDefault(); e.returnValue = ''; } });
+}
+
+async function menuAction(act) {
+  if (act === 'help') return showHelp();
+  if (act === 'folder') return connectFolder();
+  if (act === 'logout') return logout();
+  if (!book) { toast(CLOUD ? 'Zuerst eine Klasse öffnen.' : 'Zuerst den Klassenordner verbinden.'); return; }
+  try { await menuAction2(act); }
+  catch (e) { busy(false); console.error(e); await info('Fehler', `<p>${esc(errText(e))}</p>`); }
+}
+async function menuAction2(act) {
+  if (act === 'save') { await flush(); }
+  else if (act === 'reload') { await checkExternal(true); }
+  else if (act === 'edit') { mode = mode === 'edit' ? 'enter' : 'edit'; renderPlan(); }
+  else if (act === 'replace') {
+    const files = await listFiles();
+    const plans = files.filter(f => f.kind === 'file' && /\.(pdf|png|jpe?g)$/i.test(f.name))
+                       .sort((a, b) => (/sitzplan/i.test(b.name) ? 1 : 0) - (/sitzplan/i.test(a.name) ? 1 : 0));
+    const file = await pickPlanFile(plans); if (!file) return;
+    const res = await importFileSafe(file); if (!res) return;
+    await setPlanFromImport(book, res);
+    const known = new Set(book.entries.map(e => e.name));
+    const matched = book.students.filter(s => known.has(s.name)).length;
+    mode = res.students.length ? 'enter' : 'edit';
+    refreshImg(); planChanged();
+    toast(res.students.length ? `${pl(res.students.length, 'Platz', 'Plätze')} erkannt, ${matched} davon mit bisherigen Einträgen verknüpft.` : 'Bild geladen. Plätze bitte einzeichnen.');
+  } else if (act === 'rename') {
+    const n = await ask('Klasse umbenennen', 'Name der Klasse (der Dateiname der Excel-Datei bleibt gleich)', book.className);
+    if (n) { book.className = n; planChanged(); }
+  } else if (act === 'values') editSettings();
+  else if (act === 'clear') clearAll();
+}
+
+/* Alle Einträge löschen (z. B. neues Schuljahr). Vorher wird die Excel-Datei als Sicherung kopiert. */
+async function clearAll() {
+  const valid = book.entries.filter(e => !e.bad).length, bad = book.entries.length - valid;
+  if (!book.entries.length) { toast('Es gibt keine Einträge zum Löschen.'); return; }
+  const r = await modal({ title: 'Alle Einträge löschen', body: `<p><b>${pl(valid, 'Eintrag', 'Einträge')}</b>${bad ? ` und ${pl(bad, 'ungültige Zeile', 'ungültige Zeilen')}` : ''} der Klasse <b>${esc(book.className)}</b> werden gelöscht, zum Beispiel für ein neues Schuljahr. Sitzplan, Skala und Mitarbeitsarten bleiben erhalten.</p>
+    <p>Vorher legt die App im Klassenordner eine <b>Sicherungskopie</b> der Excel-Datei an. Darin bleiben die bisherigen Einträge samt Jahresauswertung nachlesbar.</p>`,
+    buttons: [{ v: 'ok', t: 'Alle Einträge löschen', cls: 'primary danger' }, { v: 'cancel', t: 'Abbrechen' }] });
+  if (r.v !== 'ok') return;
+  busy(true, 'Sicherungskopie wird angelegt …');
+  try {
+    if (await store.locked(xlsxName)) throw new Error('Die Excel-Datei ist gerade in Excel geöffnet. Bitte dort schließen und nochmals versuchen.');
+    await flush();   // zuerst alles speichern, damit die Sicherung vollständig ist
+    if (hasPending()) throw new Error('Die letzten Änderungen konnten noch nicht in Excel gespeichert werden. Bitte kurz warten und nochmals versuchen.');
+    const src = await store.read(xlsxName);
+    const names = new Set((await listFiles()).map(f => f.name.toLowerCase()));
+    const base = 'Sicherung_' + xlsxName.replace(/\.xlsx$/i, '') + '_' + todayStr();
+    let bn = base + '.xlsx', k = 2;
+    while (names.has(bn.toLowerCase())) bn = `${base} (${k++}).xlsx`;
+    await store.create(bn, new Uint8Array(src.buf));
+    busy(false);
+    undoStack = []; detailKey = null;
+    doOp({ t: 'clear' });
+    await flush();
+    toast(`Alle Einträge gelöscht. Die bisherigen Daten stehen in „${bn}“ im Klassenordner.`);
+  } catch (e) {
+    busy(false); console.error(e);
+    await info('Nichts gelöscht', `<p>${esc(errText(e))}</p><p>Es wurde nichts gelöscht.</p>`);
+  }
+}
+
+async function editStudent(sid) {
+  const s = book.students.find(x => x.id === sid); if (!s) return;
+  const n = book.entries.filter(e => e.name === s.name).length;
+  const r = await modal({ title: 'Platz bearbeiten', body: `<label>Name<br><input type="text" id="askIn" value="${esc(s.name)}"></label><p class="muted">${pl(n, 'Eintrag', 'Einträge')} vorhanden. Beim Umbenennen werden die Einträge mit umbenannt. Beim Löschen des Platzes bleiben sie erhalten.</p>`,
+    buttons: [{ v: 'ok', t: 'Speichern', cls: 'primary' }, { v: 'cancel', t: 'Abbrechen' }, '|', { v: 'del', t: 'Platz löschen', cls: 'danger' }] });
+  if (r.v === 'ok') {
+    const name = r.d.querySelector('#askIn').value.trim();
+    if (!name || name === s.name) return;
+    const from = s.name; s.name = name;
+    applyOps(book, [{ t: 'ren', from, to: name }]); pending.ops.push({ t: 'ren', from, to: name });
+    planChanged();
+  } else if (r.v === 'del') {
+    book.students = book.students.filter(x => x.id !== sid);
+    planChanged();
+  }
+}
+
+/* Bewertungsskala und Mitarbeitsarten bearbeiten */
+async function editSettings() {
+  const used = sym => book.entries.filter(e => !e.bad && e.art === sym).length;
+  const tyRow = t => `<tr data-orig="${esc(t.orig || '')}"><td><input type="text" class="ts" maxlength="1" value="${esc(t.sym)}" title="Taste (ein Buchstabe)"></td>
+    <td><input type="text" class="tn" value="${esc(t.name)}" placeholder="Bezeichnung"></td>
+    <td><input type="number" class="tw" min="0" step="any" value="${esc(t.weight)}"></td>
+    <td class="sh muted"></td>
+    <td><button type="button" class="rm" title="Art entfernen">✕</button></td></tr>`;
+  let gr = book.grades.map(g => ({ ...g }));
+  let ty = book.types.map(t => ({ ...t, orig: t.sym }));
+  let err = '';
+  for (;;) {
+    const gRows = GR.map((g, i) => `<tr><td><span class="chip bg${i}">${esc(g.sym)}</span></td>
+      <td><input type="number" step="0.1" id="v${i}" value="${gr[i].val}"></td>
+      <td><input type="text" id="l${i}" placeholder="z. B. sehr gute Mitarbeit" value="${esc(gr[i].label)}"></td></tr>`).join('');
+    const r = await modal({ title: 'Skala und Mitarbeitsarten', body: `<h4 style="margin-top:0">Bewertungsskala</h4>
+      <p class="muted" style="margin-top:0">Der <b>Wert</b> wird für die Durchschnitte verwendet. Standard: sechs Stufen von 1 (++) bis 6 (−).</p>
+      <table><tr><th></th><th>Wert</th><th>Bedeutung</th></tr>${gRows}</table>
+      <h4>Mitarbeitsarten</h4>
+      <p class="muted" style="margin-top:0">Mit der <b>Taste</b> wird die Art im Unterricht gewählt. Das <b>Gewicht</b> legt fest, wie stark die Art in den Gesamtdurchschnitt eingeht. Am einfachsten sind Prozentwerte, die zusammen 100 ergeben (Standard: Stundenwiederholung 40, alle anderen 20). Die Spalte „Anteil“ rechnet die Gewichte in Prozent um.</p>
+      <table><thead><tr><th>Taste</th><th>Bezeichnung</th><th>Gewicht</th><th>Anteil</th><th></th></tr></thead><tbody id="tyBody">${ty.map(tyRow).join('')}</tbody></table>
+      <p style="margin:6px 0 0"><button type="button" id="tyAdd">+ Art hinzufügen</button></p>
+      <p class="err" id="tyErr">${esc(err)}</p>
+      <p class="muted" style="margin-bottom:0">Skala und Arten stehen auch in der Excel-Datei (Blätter „Skala“ und „Arten“).</p>`,
+      buttons: [{ v: 'ok', t: 'Speichern', cls: 'primary' }, { v: 'cancel', t: 'Abbrechen' }, '|', { v: 'reset', t: 'Standardwerte Skala' }],
+      onOpen: d => {
+        const tb = d.querySelector('#tyBody');
+        if (err) d.querySelector('#tyErr').scrollIntoView({ block: 'nearest' });
+        // Anteile in Prozent laufend anzeigen
+        const shares = () => {
+          const ws = [...tb.querySelectorAll('.tw')].map(i => Math.max(0, parseFloat(String(i.value).replace(',', '.')) || 0));
+          const s = ws.reduce((a, w) => a + w, 0);
+          tb.querySelectorAll('.sh').forEach((c, k) => c.textContent = s > 0 ? fmtPct(ws[k] / s) : '–');
+        };
+        tb.addEventListener('input', shares); shares();
+        d.querySelector('#tyAdd').onclick = () => {
+          tb.insertAdjacentHTML('beforeend', tyRow({ sym: '', name: '', weight: 20, orig: '' }));
+          shares();
+          tb.lastElementChild.querySelector('.ts').focus();
+        };
+        tb.addEventListener('click', ev => {
+          const b = ev.target.closest('.rm'); if (!b) return;
+          const tr = b.closest('tr'), o = tr.dataset.orig, n = o ? used(o) : 0;
+          if (n) { d.querySelector('#tyErr').textContent = `„${artName(o)}“ hat schon ${pl(n, 'Eintrag', 'Einträge')} und kann deshalb nicht entfernt werden. Bezeichnung, Taste und Gewicht lassen sich aber ändern.`; return; }
+          tr.remove(); shares();
+        });
+      } });
+    if (r.v !== 'ok' && r.v !== 'reset') return;
+    // Eingaben übernehmen (auch zum erneuten Anzeigen nach einem Fehler)
+    gr = GR.map((g, i) => {
+      const v = parseFloat(String(r.d.querySelector('#v' + i).value).replace(',', '.'));
+      return { val: isFinite(v) ? v : g.val, label: r.d.querySelector('#l' + i).value.trim() };
+    });
+    ty = [...r.d.querySelectorAll('#tyBody tr')].map(tr => ({
+      sym: tr.querySelector('.ts').value.trim().toUpperCase(), name: tr.querySelector('.tn').value.trim(),
+      weight: tr.querySelector('.tw').value, orig: tr.dataset.orig }));
+    if (r.v === 'reset') { gr = GR.map((g, i) => ({ val: g.val, label: gr[i].label })); err = ''; continue; }
+    err = checkTypes(ty, used);
+    if (!err) break;
+  }
+  // Geänderte Tasten auf die Einträge übertragen (in zwei Schritten, damit auch ein Tausch W ↔ U klappt)
+  const ren = ty.filter(t => t.orig && t.orig !== t.sym);
+  const ops = [...ren.map(t => ({ t: 'aren', from: t.orig, to: '\u0001' + t.orig })), ...ren.map(t => ({ t: 'aren', from: '\u0001' + t.orig, to: t.sym }))];
+  if (ops.length) { applyOps(book, ops); pending.ops.push(...ops); }
+  const selRen = ren.find(t => t.orig === selArt); if (selRen) selArt = selRen.sym;
+  book.grades = gr;
+  book.types = copyTypes(ty);
+  pending.grades = book.grades.map(g => ({ ...g }));
+  pending.types = copyTypes(book.types);
+  rememberArt(); persistPending(); scheduleSave();
+  renderGrades(); renderArten(); renderHotspots(); renderSide();
+}
+function checkTypes(ty, used) {
+  if (!ty.length) return 'Mindestens eine Mitarbeitsart wird gebraucht.';
+  for (const t of ty) {
+    if (!/^[A-ZÄÖÜ]$/.test(t.sym)) return 'Jede Art braucht als Taste genau einen Buchstaben.';
+    if (!t.name) return `Bitte für die Taste „${t.sym}“ eine Bezeichnung eingeben.`;
+    const w = parseFloat(String(t.weight).replace(',', '.'));
+    if (!isFinite(w) || w < 0) return `Das Gewicht für „${t.name}“ muss eine Zahl ab 0 sein.`;
+    t.weight = w;
+  }
+  const dup = ty.find((t, i) => ty.findIndex(x => x.sym === t.sym) !== i);
+  if (dup) return `Die Taste „${dup.sym}“ ist doppelt vergeben.`;
+  if (!ty.some(t => t.weight > 0)) return 'Mindestens eine Art braucht ein Gewicht größer als 0.';
+  const gone = book.types.find(t => !ty.some(x => x.orig === t.sym) && used(t.sym));
+  if (gone) return `„${gone.name}“ hat schon Einträge und kann nicht entfernt werden.`;
+  return '';
+}
+
+function showHelp() {
+  info('Kurzanleitung', `<ol style="padding-left:18px;margin:0">
+    <li><b>Bewertung wählen</b> (oben oder Taste 1–6). Sie bleibt eingestellt, bis eine andere gewählt wird.</li>
+    <li><b>Mitarbeitsart wählen</b> (oben rechts neben der Bewertung oder Buchstabentaste, z. B. W = Stundenwiederholung, U = Unterricht, A = Aufgabenlösungen, S = Sonstiges). Auch die Art bleibt eingestellt.</li>
+    <li><b>Auf das Kind klicken.</b> Der Eintrag bekommt das eingestellte Datum. Für Nachträge einfach das Datum ändern.</li>
+    <li><b>Korrigieren:</b> „Rückgängig“ in der Einblendung, Strg+Z, oder rechts in der Liste Bewertung bzw. Art ändern oder ✕ drücken. Dort lässt sich auch eine Notiz ergänzen.</li>
+    <li><b>Bewertungswerte:</b> Die sechs Stufen zählen 1 (++) bis 6 (−).</li>
+    <li><b>Gewichtung:</b> Unter „Mehr → Skala und Mitarbeitsarten“ bekommt jede Art ein Gewicht (Standard: Stundenwiederholung 40 %, alle anderen 20 %). Die Jahresauswertung bildet zuerst den Durchschnitt je Art und verrechnet diese dann mit den Gewichten. Hat ein Kind in einer Art noch keine Einträge, zählt diese Art bei ihm nicht mit.</li>
+    ${CLOUD
+      ? `<li><b>Speichern passiert automatisch</b> in die Excel-Datei im Klassenordner auf OneDrive (Anzeige oben neben dem Klassennamen). Ohne Internet bleiben die Einträge am Gerät, auch wenn die App geschlossen wird. Gespeichert werden sie, sobald die Klasse wieder mit Internet geöffnet ist.</li>
+        <li><b>PC und Handy</b> arbeiten mit derselben Excel-Datei. Änderungen vom anderen Gerät übernimmt die App beim nächsten Speichern oder wenn sie wieder in den Vordergrund kommt.</li>`
+      : `<li><b>Speichern passiert automatisch</b> in die Excel-Datei im Klassenordner (Anzeige oben neben dem Klassennamen). Ist die Excel-Datei gerade in Excel geöffnet, wartet die App und speichert, sobald sie geschlossen ist.</li>`}
+    <li><b>In Excel</b> stehen die Blätter „Jahresauswertung“, „Einträge“, „Verlauf“, „Sitzplan“, „Skala“ und „Arten“. Änderungen im Blatt „Einträge“ sowie in den Blättern „Skala“ und „Arten“ übernimmt die App beim nächsten Öffnen. Andere Änderungen in Excel (Formatierung, eigene Blätter) werden beim nächsten Speichern überschrieben.</li>
+    ${CLOUD
+      ? `<li><b>Klasse wechseln:</b> auf den Klassennamen oben links tippen. <b>Neue Klasse:</b> am PC (HTML-Datei in den Klassenordner kopieren) oder hier über „Klasse wählen → Ordner durchblättern“.</li>
+        <li><b>Anmeldung:</b> Microsoft verlangt etwa einmal am Tag eine neue Anmeldung. Die App erledigt das meist selbst mit einem kurzen Umweg über die Microsoft-Seite.</li>`
+      : `<li><b>Neue Klasse:</b> diese HTML-Datei in den Ordner der Klasse kopieren, dort öffnen und den Ordner verbinden.</li>`}
+    <li><b>Sitzplan ändert sich?</b> „Mehr → Sitzplan ersetzen“. Die Einträge bleiben erhalten und werden über die Namen zugeordnet.</li>
+    <li><b>Neustart (z. B. neues Schuljahr):</b> „Mehr → Alle Einträge löschen“. Vorher legt die App im Klassenordner eine Sicherungskopie der Excel-Datei an.</li></ol>`);
+}
+
+/* ---------- Sitzplan einlesen (PDF/Bild) ---------- */
+let pdfjsLib = null;
+async function loadPdfJs() {
+  if (pdfjsLib) return pdfjsLib;
+  try { pdfjsLib = await import(PDFJS + 'pdf.min.mjs'); }
+  catch (e) { throw new Error('pdf.js konnte nicht geladen werden (keine Internetverbindung?).'); }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+  return pdfjsLib;
+}
+
+async function importPdf(buf) {
+  const lib = await loadPdfJs();
+  const pdf = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+  const page = await pdf.getPage(1);
+  const vp = page.getViewport({ scale: 2 });
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  const tc = await page.getTextContent();
+  const items = [];
+  for (const it of tc.items) {
+    if (!it.str || !it.str.trim()) continue;
+    const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
+    const fs = Math.hypot(it.transform[2], it.transform[3]) * vp.scale;
+    items.push({ s: it.str.trim(), x, y, w: it.width * vp.scale, fs });
+  }
+  const className = findClassName(items);
+  const cells = detectCells(ctx, cv.width, cv.height, items);
+  let crop = { x: 0, y: 0, w: cv.width, h: cv.height };
+  if (cells.length) {
+    const p = 14;
+    const x1 = Math.max(0, Math.min(...cells.map(c => c.L)) - p), y1 = Math.max(0, Math.min(...cells.map(c => c.T)) - p);
+    const x2 = Math.min(cv.width, Math.max(...cells.map(c => c.R)) + p), y2 = Math.min(cv.height, Math.max(...cells.map(c => c.B)) + p);
+    crop = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+  const out = document.createElement('canvas'); out.width = crop.w; out.height = crop.h;
+  out.getContext('2d').drawImage(cv, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+  const img = out.toDataURL('image/jpeg', 0.88);
+  const students = cells.map(c => ({ name: c.name, x: (c.L - crop.x) / crop.w, y: (c.T - crop.y) / crop.h, w: (c.R - c.L) / crop.w, h: (c.B - c.T) / crop.h }));
+  return { img, students, className, source: 'pdf' };
+}
+
+function findClassName(items) {
+  const k = items.find(it => /^klasse:?$/i.test(it.s));
+  if (!k) return '';
+  const cand = items.filter(it => it !== k && it.x > k.x && Math.abs(it.y - k.y) < k.fs * 0.6).sort((a, b) => a.x - b.x)[0];
+  return cand ? cand.s : '';
+}
+
+/* Erkennt Sitzplatz-Zellen: von jedem Textstück aus werden die umgebenden Rasterlinien gesucht. */
+function detectCells(ctx, W, H, items) {
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const dark = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const i = (y * W + x) * 4; return data[i] + data[i + 1] + data[i + 2] < 420; };
+  const run = (x, y, dx, dy, lim) => { let n = 0, gap = 0; while (n + gap < lim) { x += dx; y += dy; if (dark(x, y)) { n += 1 + gap; gap = 0; } else if (++gap > 2) break; } return n; };
+  const vLen = (x, y, lim) => dark(x, y) ? 1 + run(x, y, 0, -1, lim) + run(x, y, 0, 1, lim) : 0;
+  const hLen = (x, y, lim) => dark(x, y) ? 1 + run(x, y, -1, 0, lim) + run(x, y, 1, 0, lim) : 0;
+  const cells = [];
+  for (const it of items) {
+    const fs = Math.max(8, it.fs);
+    const cy = Math.round(it.y - fs * 0.35);
+    if (cy < 0 || cy >= H) continue;
+    const minV = Math.round(fs * 3);
+    let L = -1, R = -1, T = -1, B = -1;
+    for (let x = Math.floor(it.x) - 1; x >= 0 && it.x - x < W * 0.4; x--) if (vLen(x, cy, minV) >= minV) { L = x; break; }
+    if (L < 0) continue;
+    for (let x = Math.ceil(it.x + it.w) + 1; x < W && x - (it.x + it.w) < W * 0.4; x++) if (vLen(x, cy, minV) >= minV) { R = x; break; }
+    if (R < 0) continue;
+    const cw = R - L; if (cw < fs * 3) continue;
+    if (cells.some(c => it.x + it.w / 2 > c.L && it.x + it.w / 2 < c.R && cy > c.T && cy < c.B)) continue;
+    const m = Math.max(2, Math.round(fs * 0.2)), px = L + m, px2 = R - m;
+    const isH = y => dark(px, y) && dark(px2, y) && hLen(px, y, cw) >= cw * 0.85;
+    for (let y = Math.round(it.y - fs * 1.1); y >= 0 && it.y - y < H * 0.5; y--) if (isH(y)) { T = y; break; }
+    if (T < 0) continue;
+    for (let y = Math.round(it.y + fs * 0.3); y < H && y - it.y < H * 0.3; y++) if (isH(y)) { B = y; break; }
+    if (B < 0) continue;
+    if (B - T < fs * 2) continue;
+    cells.push({ L: L + 1, R, T: T + 1, B });
+  }
+  for (const c of cells) {
+    const inside = items.filter(it => { const mx = it.x + it.w / 2, my = it.y - it.fs * 0.35; return mx > c.L && mx < c.R && my > c.T && my < c.B; })
+                        .sort((a, b) => a.y - b.y || a.x - b.x);
+    const lines = [];
+    for (const it of inside) {
+      const ln = lines.find(l => Math.abs(l.y - it.y) < it.fs * 0.5);
+      if (ln) ln.parts.push(it); else lines.push({ y: it.y, parts: [it] });
+    }
+    let name = '';
+    for (const l of lines) {
+      const t = l.parts.sort((a, b) => a.x - b.x).map(p => p.s).join(' ');
+      name = !name ? t : (/-$/.test(name) ? name + t : name + ' ' + t);
+    }
+    c.name = name.replace(/\s+/g, ' ').trim();
+  }
+  const valid = cells.filter(c => c.name);
+  valid.sort((a, b) => a.T - b.T);
+  let row = 0, lastT = -1e9;
+  for (const c of valid) { if (c.T - lastT > 12) { row++; lastT = c.T; } c.row = row; }
+  valid.sort((a, b) => a.row - b.row || a.L - b.L);
+  return valid;
+}
+
+async function importImage(file) {
+  const url = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(file); });
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Die Datei konnte nicht als Bild gelesen werden.')); i.src = url; });
+  const sc = Math.min(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(im, 0, 0, cv.width, cv.height);
+  return { img: cv.toDataURL('image/jpeg', 0.88), students: [], className: '', source: 'image' };
+}
+
+function dataURLtoBytes(url) {
+  const [head, b64] = url.split(',');
+  const bin = atob(b64); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return { bytes: u, type: /image\/png/i.test(head) ? 'png' : 'jpeg' };
+}
+async function imageSize(bytes, type) {
+  try { const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/' + type })); const r = { w: bmp.width, h: bmp.height }; bmp.close(); return r; }
+  catch (e) { return { w: 1000, h: 1000 }; }
+}
+
+/* ---------- Excel lesen ---------- */
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Die Datei ist keine gültige Excel-Datei (xlsx).');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const files = {}; const dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    files[name] = { method, data: u8.subarray(start, start + csize) };
+    p += 46 + nlen + xlen + clen;
+  }
+  const get = async name => {
+    const f = files[name]; if (!f) return null;
+    if (f.method === 0) return f.data;
+    if (f.method === 8) return new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    throw new Error('Unbekannte Kompression in der Excel-Datei.');
+  };
+  return { names: Object.keys(files), get, text: async name => { const d = await get(name); return d ? dec.decode(d) : null; } };
+}
+const parseXml = s => new DOMParser().parseFromString(s, 'application/xml');
+const byTag = (n, name) => [...n.getElementsByTagNameNS('*', name)];
+const colIdx = letters => { let n = 0; for (const ch of letters) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+const serialToDate = n => { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 864e5); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); };
+function toDate(v) {
+  if (typeof v === 'number' && v > 20000 && v < 80000) return serialToDate(v);
+  const s = String(v ?? '').trim();
+  let m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(s);
+  if (m) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; return y + '-' + pad2(+m[2]) + '-' + pad2(+m[1]); }
+  m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  return null;
+}
+
+async function readBook(buf) {
+  const z = await unzip(buf);
+  const wbXml = await z.text('xl/workbook.xml');
+  if (!wbXml) throw new Error('Die Datei ist keine gültige Excel-Datei (xlsx).');
+  const wb = parseXml(wbXml);
+  const rels = parseXml(await z.text('xl/_rels/workbook.xml.rels') || '<x/>');
+  const relMap = {};
+  for (const r of byTag(rels, 'Relationship')) relMap[r.getAttribute('Id')] = r.getAttribute('Target');
+  const sheetPath = {};
+  for (const s of byTag(wb, 'sheet')) {
+    const ridAttr = [...s.attributes].find(a => a.localName === 'id');
+    let t = ridAttr && relMap[ridAttr.value]; if (!t) continue;
+    t = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+    sheetPath[s.getAttribute('name')] = t;
+  }
+  const ssXml = await z.text('xl/sharedStrings.xml');
+  const sst = ssXml ? byTag(parseXml(ssXml), 'si').map(si => byTag(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('')) : [];
+  const readSheet = async name => {
+    const path = sheetPath[name]; if (!path) return null;
+    const xml = await z.text(path); if (!xml) return null;
+    const rows = [];
+    for (const c of byTag(parseXml(xml), 'c')) {
+      const m = /^([A-Z]+)(\d+)$/.exec(c.getAttribute('r') || ''); if (!m) continue;
+      const t = c.getAttribute('t'), vEl = byTag(c, 'v')[0];
+      let v = null;
+      if (t === 's') v = vEl ? (sst[+vEl.textContent] ?? '') : '';
+      else if (t === 'inlineStr') v = byTag(c, 't').map(x => x.textContent).join('');
+      else if (t === 'str' || t === 'e') v = vEl ? vEl.textContent : '';
+      else if (t === 'b') v = vEl ? vEl.textContent === '1' : null;
+      else v = vEl ? Number(vEl.textContent) : null;
+      (rows[+m[2]] = rows[+m[2]] || [])[colIdx(m[1])] = v;
+    }
+    return rows;
+  };
+
+  const b = { className: '', source: 'pdf', students: [], grades: GR.map(g => ({ val: g.val, label: '' })), types: copyTypes(DEFAULT_TYPES), entries: [], imgBytes: null, imgType: 'jpeg', imgW: 0, imgH: 0, badRows: 0, upgrade: false };
+
+  // Technische Daten (Sitzplan-Positionen)
+  const app = await readSheet('_App');
+  let fileV = 0;
+  if (app) {
+    let json = '';
+    for (let r = 1; r < app.length; r++) { const v = app[r] && app[r][0]; if (typeof v === 'string') json += v; else if (json) break; }
+    try {
+      const a = JSON.parse(json);
+      fileV = Number(a.v) || 0;
+      b.className = a.className || ''; b.source = a.source || 'pdf'; b.imgW = a.imgW || 0; b.imgH = a.imgH || 0;
+      b.students = (a.students || []).map(s => ({ id: uid(), name: s.name, x: s.x, y: s.y, w: s.w, h: s.h }));
+    } catch (e) { console.warn('_App nicht lesbar', e); }
+  }
+  // Sitzplanbild
+  const media = z.names.filter(n => /^xl\/media\/.+\.(jpe?g|png)$/i.test(n)).sort();
+  if (media.length) {
+    b.imgBytes = await z.get(media[0]); b.imgType = /png$/i.test(media[0]) ? 'png' : 'jpeg';
+    if (!b.imgW) { const d = await imageSize(b.imgBytes, b.imgType); b.imgW = d.w; b.imgH = d.h; }
+  }
+  // Skala
+  const sk = await readSheet('Skala');
+  if (sk) for (let r = 2; r < sk.length; r++) {
+    const row = sk[r]; if (!row) continue;
+    const i = gi(normG(row[0]));
+    if (i < 0) continue;
+    const v = typeof row[1] === 'number' ? row[1] : parseFloat(String(row[1] ?? '').replace(',', '.'));
+    b.grades[i] = { val: isFinite(v) ? v : GR[i].val, label: row[2] != null ? String(row[2]) : '' };
+  }
+  // Mitarbeitsarten (fehlt in Dateien älterer Versionen)
+  const ar = await readSheet('Arten');
+  if (ar) {
+    const types = [];
+    for (let r = 2; r < ar.length; r++) {
+      const row = ar[r]; if (!row) continue;
+      const sym = String(row[0] ?? '').trim().toUpperCase();
+      if (!/^[A-ZÄÖÜ]$/.test(sym) || types.some(t => t.sym === sym)) continue;
+      const w = typeof row[2] === 'number' ? row[2] : parseFloat(String(row[2] ?? '').replace(',', '.'));
+      const wDef = (DEFAULT_TYPES.find(d => d.sym === sym) || { weight: 20 }).weight;
+      types.push({ sym, name: String(row[1] ?? '').trim() || sym, weight: isFinite(w) && w >= 0 ? w : wDef });
+    }
+    if (types.length) b.types = types;
+  } else b.upgrade = true;
+  // Dateien bis Version 3: unveränderte alte Standardwerte auf die neuen umstellen
+  b.migrated = migrateDefaults(b, fileV, !!ar);
+  if (b.migrated.length) b.upgrade = true;
+  // Einträge
+  const E = await readSheet('Einträge');
+  if (E) {
+    const head = (E[1] || []).map(h => String(h ?? '').trim().toLowerCase());
+    const col = (names, def) => { const i = head.findIndex(h => names.includes(h)); return i >= 0 ? i : def; };
+    const cD = col(['datum'], 0), cN = col(['schüler/in', 'schüler', 'name'], 1), cA = col(['art', 'mitarbeitsart'], -1),
+          cG = col(['bewertung'], cA >= 0 ? 3 : 2), cNo = col(['notiz'], cA >= 0 ? 5 : 4), cId = col(['id'], cA >= 0 ? 6 : 5);
+    const seen = new Set();
+    for (let r = 2; r < E.length; r++) {
+      const row = E[r]; if (!row) continue;
+      const rawD = row[cD], name = String(row[cN] ?? '').trim(), rawG = row[cG], note = row[cNo] != null ? String(row[cNo]) : '';
+      const rawA = cA >= 0 ? row[cA] : '';
+      if ((rawD == null || rawD === '') && !name && (rawG == null || rawG === '')) continue;
+      let id = row[cId] != null && row[cId] !== '' ? String(row[cId]) : uid();
+      if (seen.has(id)) id = uid(); seen.add(id);
+      const date = toDate(rawD), g = normG(rawG), art = normA(rawA, b.types);
+      if (!date || !name || !g || !art) {
+        b.badRows++;
+        b.entries.push({ id, bad: true, rawD, name, rawA: rawA == null ? '' : String(rawA), rawG: rawG == null ? '' : String(rawG), note, ts: r });
+        continue;
+      }
+      b.entries.push({ id, date, name, art, g, note, ts: r });
+    }
+  }
+  if (!b.className) b.className = EXPECTED_FOLDER || (store && store.name) || 'Klasse';
+  return b;
+}
+
+/* Alte Standardwerte (Skala 1–5 in Schritten von 0,8; alle Arten Gewicht 1) auf die neuen umstellen.
+   Selbst geänderte Werte bleiben unangetastet. Gibt zurück, was umgestellt wurde. */
+function migrateDefaults(b, fileV, hadArten) {
+  const done = [];
+  if (fileV >= 4) return done;
+  if (b.grades.every((g, i) => Math.abs(Number(g.val) - OLD_GRADE_VALS[i]) < 1e-9)) {
+    b.grades.forEach((g, i) => g.val = GR[i].val);
+    done.push('Bewertungswerte 1 bis 6');
+  }
+  if (hadArten && b.types.length === DEFAULT_TYPES.length
+      && b.types.every((t, k) => t.sym === DEFAULT_TYPES[k].sym && Number(t.weight) === OLD_WEIGHT)) {
+    b.types.forEach((t, k) => t.weight = DEFAULT_TYPES[k].weight);
+    done.push('Gewichte 40/20/20/20 %');
+  }
+  return done;
+}
+
+/* ---------- Excel schreiben (xlsx ohne externe Bibliothek) ---------- */
+const xmlEsc = s => String(s ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function colL(n) { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+const ref = (r, c) => colL(c) + r;
+const cStr = (r, c, v, s) => `<c r="${ref(r, c)}" t="inlineStr"${s ? ` s="${s}"` : ''}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+const cNum = (r, c, v, s) => `<c r="${ref(r, c)}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`;
+const cF = (r, c, f, s) => `<c r="${ref(r, c)}"${s ? ` s="${s}"` : ''}><f>${xmlEsc(f)}</f></c>`;
+const xRow = (r, cells, attrs) => `<row r="${r}"${attrs || ''}>${cells.join('')}</row>`;
+const serial = d => { const [y, m, dd] = d.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, dd) - Date.UTC(1899, 11, 30)) / 864e5); };
+function xPane(xs, ys) {
+  const ap = xs && ys ? 'bottomRight' : ys ? 'bottomLeft' : 'topRight';
+  return `<pane${xs ? ` xSplit="${xs}"` : ''}${ys ? ` ySplit="${ys}"` : ''} topLeftCell="${ref(ys + 1, xs)}" activePane="${ap}" state="frozen"/><selection pane="${ap}"/>`;
+}
+function xSheet({ rows, cols, pane, filter, selected, drawing, merges, lists }) {
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + `<sheetViews><sheetView workbookViewId="0"${selected ? ' tabSelected="1"' : ''}>${pane || ''}</sheetView></sheetViews>`
+    + '<sheetFormatPr defaultRowHeight="15"/>'
+    + (cols && cols.length ? `<cols>${cols.map(([a, b, w, hid]) => `<col min="${a}" max="${b}" width="${w}" customWidth="1"${hid ? ' hidden="1"' : ''}/>`).join('')}</cols>` : '')
+    + `<sheetData>${rows.join('')}</sheetData>`
+    + (filter ? `<autoFilter ref="${filter}"/>` : '')
+    + (merges && merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '')
+    + (lists && lists.length ? `<dataValidations count="${lists.length}">${lists.map(([sq, f]) =>
+        `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Ungültiger Wert" error="Bitte einen Wert aus der Liste wählen." sqref="${sq}"><formula1>${xmlEsc(f)}</formula1></dataValidation>`).join('')}</dataValidations>` : '')
+    + (drawing ? '<drawing r:id="rId1"/>' : '')
+    + '</worksheet>';
+}
+
+const ST = { head: 1, headL: 2, date: 3, dec: 4, title: 5, grade: 6, center: 12, headDate: 13, boldDec: 14, boldL: 15, boldC: 16, hint: 17, wrap: 18, bDec: 19, bCtr: 20, pct: 21, cnt: 22 };
+
+function xStyles() {
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>',
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFDDE3EA"/><bgColor indexed="64"/></patternFill></fill>',
+    ...GR.map(g => `<fill><patternFill patternType="solid"><fgColor rgb="FF${g.fill}"/><bgColor indexed="64"/></patternFill></fill>`)];
+  const ctr = '<alignment horizontal="center" vertical="center"/>';
+  const xf = (num, font, fill, border, align) => `<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0"${num ? ' applyNumberFormat="1"' : ''}${font ? ' applyFont="1"' : ''}${fill ? ' applyFill="1"' : ''}${border ? ' applyBorder="1"' : ''}${align ? ` applyAlignment="1">${align}</xf>` : '/>'}`;
+  const xfs = [
+    xf(0, 0, 0, 0), xf(0, 1, 2, 1, ctr), xf(0, 1, 2, 1), xf(164, 0, 0, 0, ctr), xf(165, 0, 0, 0, ctr), xf(0, 2, 0, 0),
+    ...GR.map((g, i) => xf(0, 1, 3 + i, 0, ctr)),
+    xf(0, 0, 0, 0, ctr), xf(164, 1, 2, 1, ctr), xf(165, 1, 0, 2, ctr), xf(0, 1, 0, 2), xf(0, 1, 0, 2, ctr), xf(0, 3, 0, 0),
+    xf(0, 1, 2, 1, '<alignment horizontal="center" vertical="center" wrapText="1"/>'), xf(165, 1, 0, 0, ctr), xf(0, 1, 0, 0, ctr), xf(9, 0, 0, 0, ctr),
+    xf(166, 0, 0, 0, ctr)
+  ];
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<numFmts count="3"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="0.00"/><numFmt numFmtId="166" formatCode="0;-0;;@"/></numFmts>'
+    + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font>'
+    + '<font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/><family val="2"/></font></fonts>'
+    + `<fills count="${fills.length}">${fills.join('')}</fills>`
+    + '<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>'
+    + '<border><left/><right/><top/><bottom style="thin"><color rgb="FF8C96A3"/></bottom><diagonal/></border>'
+    + '<border><left/><right/><top style="thin"><color rgb="FF8C96A3"/></top><bottom/><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>`
+    + '<cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles>'
+    + '</styleSheet>';
+}
+
+function buildXlsx(b) {
+  const good = b.entries.filter(e => !e.bad && gi(e.g) >= 0).slice().sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.ts - y.ts);
+  const bad = b.entries.filter(e => e.bad);
+  const names = [...new Set([...b.students.map(s => s.name), ...good.map(e => e.name)])].sort((x, y) => x.localeCompare(y, 'de'));
+  const dates = [...new Set(good.map(e => e.date))].sort();
+  const nRows = good.length + bad.length;
+  const RMAX = nRows + 1 + 3000;          // Puffer für in Excel ergänzte Zeilen
+  const E = "'Einträge'";
+  const T = b.types.length;
+  const rng = c => `${E}!$${c}$2:$${c}$${RMAX}`;
+  const rN = rng('B'), rA = rng('C'), rG = rng('D');
+  // Gültige Bewertung bzw. ihr Wert laut Skala – direkt aus der Bewertung gerechnet, damit auch in Excel ergänzte Zeilen ohne Formel zählen
+  const okX = GR.map((g, i) => `(${rG}=Skala!$A$${2 + i})`).join('+');
+  const valX = GR.map((g, i) => `(${rG}=Skala!$A$${2 + i})*Skala!$B$${2 + i}`).join('+');
+  const aRef = (c, k) => `Arten!$${c}$${2 + k}`;
+  const cN = k => 8 + 2 * k, cAv = k => 9 + 2 * k, cW = 8 + 2 * T, cR = cW + 1;
+  // Gewichteter Durchschnitt: nur Arten mit Einträgen, deren Gewichte werden auf 100 % hochgerechnet
+  const wF = r => {
+    const p = b.types.map((t, k) => [`${colL(cN(k))}${r}`, `${colL(cAv(k))}${r}`, aRef('C', k)]);
+    return `IFERROR((${p.map(([n, a, w]) => `IF(${n}>0,${w}*${a},0)`).join('+')})/(${p.map(([n, , w]) => `IF(${n}>0,${w},0)`).join('+')}),"")`;
+  };
+
+  // Jahresauswertung
+  const r1 = [], merges = ['A4:A5', 'B4:G4', 'H4:H5', `${colL(cW)}4:${colL(cR)}4`];
+  r1.push(xRow(1, [cStr(1, 0, `Mitarbeit ${b.className} – Jahresauswertung`, ST.title)]));
+  r1.push(xRow(2, [cStr(2, 0, `Stand: ${fmtDate(todayStr())} · ${good.length} Einträge an ${dates.length} Unterrichtstagen`, ST.hint)]));
+  const h4 = [cStr(4, 0, 'Schüler/in', ST.headL), cStr(4, 1, 'Anzahl je Bewertung', ST.wrap), ...[2, 3, 4, 5, 6].map(c => cStr(4, c, '', ST.wrap)), cStr(4, 7, 'Anzahl', ST.wrap)];
+  const h5 = [cStr(5, 0, '', ST.headL), ...GR.map((g, i) => cStr(5, 1 + i, g.sym, ST.grade + i)), cStr(5, 7, '', ST.wrap)];
+  b.types.forEach((t, k) => {
+    h4.push(cF(4, cN(k), `${aRef('B', k)}&CHAR(10)&"("&${aRef('A', k)}&") · "&IFERROR(TEXT(${aRef('C', k)}/SUM(Arten!$C$2:$C$${1 + T}),"0%"),"")`, ST.wrap), cStr(4, cAv(k), '', ST.wrap));
+    h5.push(cStr(5, cN(k), 'Anzahl', ST.head), cStr(5, cAv(k), 'Ø', ST.head));
+    merges.push(`${colL(cN(k))}4:${colL(cAv(k))}4`);
+  });
+  h4.push(cStr(4, cW, 'Gesamt', ST.wrap), cStr(4, cR, '', ST.wrap));
+  h5.push(cStr(5, cW, 'Ø gewichtet', ST.head), cStr(5, cR, 'Ø gerundet', ST.head));
+  r1.push(xRow(4, h4, ' ht="32" customHeight="1"'), xRow(5, h5));
+  names.forEach((n, k) => {
+    const r = 6 + k, me = `(${rN}=$A${r})`;
+    const cells = [cStr(r, 0, n),
+      ...GR.map((g, i) => cF(r, 1 + i, `SUMPRODUCT(${me}*(${rG}=${colL(1 + i)}$5))`, ST.cnt)),
+      cF(r, 7, `SUM(B${r}:G${r})`, ST.center)];
+    b.types.forEach((t, k) => {
+      const nRef = `${colL(cN(k))}${r}`, my = `${me}*(${rA}=${aRef('A', k)})`;
+      cells.push(cF(r, cN(k), `SUMPRODUCT(${my}*(${okX}))`, ST.cnt),
+                 cF(r, cAv(k), `IF(${nRef}=0,"",SUMPRODUCT(${my}*(${valX}))/${nRef})`, ST.dec));
+    });
+    const wRef = `${colL(cW)}${r}`;
+    cells.push(cF(r, cW, wF(r), ST.bDec), cF(r, cR, `IF(${wRef}="","",ROUND(${wRef},0))`, ST.bCtr));
+    r1.push(xRow(r, cells));
+  });
+  const tr = 6 + names.length;
+  if (names.length) {
+    const last = tr - 1, sumC = c => `SUM(${colL(c)}6:${colL(c)}${last})`;
+    const cells = [cStr(tr, 0, 'Klasse gesamt', ST.boldL), ...GR.map((g, i) => cF(tr, 1 + i, sumC(1 + i), ST.boldC)), cF(tr, 7, sumC(7), ST.boldC)];
+    b.types.forEach((t, k) => {
+      const n = colL(cN(k)), a = colL(cAv(k));
+      cells.push(cF(tr, cN(k), sumC(cN(k)), ST.boldC),
+                 cF(tr, cAv(k), `IF(${n}${tr}=0,"",SUMPRODUCT(${n}6:${n}${last},${a}6:${a}${last})/${n}${tr})`, ST.boldDec));
+    });
+    cells.push(cF(tr, cW, wF(tr), ST.boldDec), cStr(tr, cR, '', ST.boldC));
+    r1.push(xRow(tr, cells));
+  }
+  r1.push(xRow(tr + 2, [cStr(tr + 2, 0, 'Je Mitarbeitsart: Anzahl der Einträge und Durchschnitt der Bewertungswerte laut Blatt „Skala“ (1 = ++ bis 6 = −).', ST.hint)]));
+  r1.push(xRow(tr + 3, [cStr(tr + 3, 0, 'Ø gewichtet: Die Durchschnitte der Arten werden mit den Anteilen aus dem Blatt „Arten“ verrechnet. Arten ohne Einträge zählen beim jeweiligen Kind nicht mit, die übrigen Anteile werden hochgerechnet.', ST.hint)]));
+  r1.push(xRow(tr + 4, [cStr(tr + 4, 0, 'Diese Datei wird von der Mitarbeits-App geschrieben. Änderungen im Blatt „Einträge“ sowie in den Blättern „Skala“ und „Arten“ übernimmt die App, andere Änderungen werden beim nächsten Speichern überschrieben.', ST.hint)]));
+  const sh1 = xSheet({ rows: r1, cols: [[1, 1, 30], [2, 7, 5], [8, 8, 8], ...b.types.flatMap((t, k) => [[9 + 2 * k, 9 + 2 * k, 7], [10 + 2 * k, 10 + 2 * k, 13]]), [9 + 2 * T, 10 + 2 * T, 11]],
+    pane: xPane(1, 5), selected: true, merges });
+
+  // Einträge
+  const r2 = [xRow(1, [cStr(1, 0, 'Datum', ST.head), cStr(1, 1, 'Schüler/in', ST.headL), cStr(1, 2, 'Art', ST.head), cStr(1, 3, 'Bewertung', ST.head),
+    cStr(1, 4, 'Wert', ST.head), cStr(1, 5, 'Notiz', ST.headL), cStr(1, 6, 'ID', ST.headL)])];
+  const wertF = r => `IFERROR(INDEX(Skala!$B$2:$B$7,MATCH(D${r},Skala!$A$2:$A$7,0)),"")`;
+  good.forEach((e, k) => {
+    const r = 2 + k;
+    r2.push(xRow(r, [cNum(r, 0, serial(e.date), ST.date), cStr(r, 1, e.name), cStr(r, 2, e.art || '', ST.center), cStr(r, 3, e.g, ST.grade + gi(e.g)),
+      cF(r, 4, wertF(r), ST.dec), ...(e.note ? [cStr(r, 5, e.note)] : []), cStr(r, 6, e.id)]));
+  });
+  bad.forEach((e, k) => {
+    const r = 2 + good.length + k;
+    const dCell = typeof e.rawD === 'number' ? cNum(r, 0, e.rawD, ST.date) : (e.rawD != null && e.rawD !== '' ? cStr(r, 0, e.rawD) : '');
+    r2.push(xRow(r, [dCell, e.name ? cStr(r, 1, e.name) : '', e.rawA ? cStr(r, 2, e.rawA, ST.center) : '', e.rawG ? cStr(r, 3, e.rawG) : '',
+      cF(r, 4, wertF(r), ST.dec), ...(e.note ? [cStr(r, 5, e.note)] : []), cStr(r, 6, e.id)].filter(Boolean)));
+  });
+  const lastE = Math.max(2, nRows + 1);
+  const sh2 = xSheet({ rows: r2, cols: [[1, 1, 12], [2, 2, 30], [3, 3, 6], [4, 4, 11], [5, 5, 8], [6, 6, 60], [7, 7, 12, true]],
+    pane: xPane(0, 1), filter: `A1:G${lastE}`,
+    lists: [[`C2:C${RMAX}`, `Arten!$A$2:$A$${1 + Math.max(1, T)}`], [`D2:D${RMAX}`, 'Skala!$A$2:$A$7']] });
+
+  // Verlauf (Schüler × Datum), je Eintrag „Art Bewertung“
+  const r3 = [xRow(1, [cStr(1, 0, 'Schüler/in', ST.headL), ...dates.map((d, j) => cNum(1, 1 + j, serial(d), ST.headDate))])];
+  names.forEach((n, k) => {
+    const r = 2 + k; const cells = [cStr(r, 0, n)];
+    dates.forEach((d, j) => {
+      const es = good.filter(e => e.date === d && e.name === n);
+      if (!es.length) return;
+      const uniq = [...new Set(es.map(e => e.g))];
+      cells.push(cStr(r, 1 + j, es.map(e => `${e.art || '?'} ${e.g}`).join(', '), uniq.length === 1 ? ST.grade + gi(uniq[0]) : ST.center));
+    });
+    r3.push(xRow(r, cells));
+  });
+  const sh3 = xSheet({ rows: r3, cols: [[1, 1, 30], ...(dates.length ? [[2, 1 + dates.length, 13]] : [])], pane: xPane(1, 1) });
+
+  // Sitzplan (Bild)
+  const hasImg = !!(b.imgBytes && b.imgBytes.length);
+  const sh4 = xSheet({ rows: [xRow(1, [cStr(1, 0, `Sitzplan ${b.className}`, ST.title)])], drawing: hasImg });
+
+  // Skala
+  const r5 = [xRow(1, [cStr(1, 0, 'Symbol', ST.head), cStr(1, 1, 'Wert', ST.head), cStr(1, 2, 'Bedeutung', ST.headL)])];
+  GR.forEach((g, i) => { const r = 2 + i; r5.push(xRow(r, [cStr(r, 0, g.sym, ST.grade + i), cNum(r, 1, Number(b.grades[i].val) || 0, ST.center), cStr(r, 2, b.grades[i].label || '')])); });
+  r5.push(xRow(9, [cStr(9, 0, 'Die Werte in Spalte B können geändert werden. Alle Auswertungen rechnen automatisch neu.', ST.hint)]));
+  const sh5 = xSheet({ rows: r5, cols: [[1, 1, 10], [2, 2, 8], [3, 3, 40]] });
+
+  // Arten (Taste, Bezeichnung, Gewicht)
+  const r6 = [xRow(1, [cStr(1, 0, 'Taste', ST.head), cStr(1, 1, 'Bezeichnung', ST.headL), cStr(1, 2, 'Gewicht', ST.head), cStr(1, 3, 'Anteil', ST.head)])];
+  b.types.forEach((t, k) => {
+    const r = 2 + k;
+    r6.push(xRow(r, [cStr(r, 0, t.sym, ST.center), cStr(r, 1, t.name), cNum(r, 2, Number(t.weight) || 0, ST.center), cF(r, 3, `IFERROR(C${r}/SUM($C$2:$C$${1 + T}),"")`, ST.pct)]));
+  });
+  r6.push(xRow(T + 3, [cStr(T + 3, 0, 'Gewichte am besten als Prozentwerte, die zusammen 100 ergeben (z. B. 40, 20, 20, 20). „Anteil“ rechnet die Gewichte in Prozent um und gilt für Kinder mit Einträgen in allen Arten.', ST.hint)]));
+  r6.push(xRow(T + 4, [cStr(T + 4, 0, 'Bezeichnung und Gewicht können hier geändert werden. Die Taste (Spalte A) bitte nur in der App ändern („Mehr → Skala und Mitarbeitsarten“), sonst passen die bisherigen Einträge nicht mehr dazu.', ST.hint)]));
+  const sh6 = xSheet({ rows: r6, cols: [[1, 1, 8], [2, 2, 30], [3, 4, 10]] });
+
+  // _App (versteckt): Sitzplan-Positionen für die App
+  const appJson = JSON.stringify({ app: 'mitarbeit', v: APP_VERSION, className: b.className, source: b.source, imgW: b.imgW, imgH: b.imgH,
+    students: b.students.map(s => ({ name: s.name, x: +s.x.toFixed(5), y: +s.y.toFixed(5), w: +s.w.toFixed(5), h: +s.h.toFixed(5) })) });
+  const chunks = appJson.match(/[\s\S]{1,30000}/g) || [''];
+  const r7 = chunks.map((ch, i) => xRow(i + 1, [cStr(i + 1, 0, ch), ...(i === 0 ? [cStr(1, 1, 'Technische Daten der Mitarbeits-App – bitte nicht ändern.')] : [])]));
+  const sh7 = xSheet({ rows: r7 });
+
+  const sheets = [['Jahresauswertung', sh1], ['Einträge', sh2], ['Verlauf', sh3], ['Sitzplan', sh4], ['Skala', sh5], ['Arten', sh6], ['_App', sh7, true]];
+  const imgExt = b.imgType === 'png' ? 'png' : 'jpeg';
+  const EMU = 9525, dispW = Math.min(b.imgW || 900, 900), dispH = Math.round(dispW * ((b.imgH || 1000) / (b.imgW || 1000)));
+  const files = [
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+      + (hasImg ? `<Default Extension="${imgExt}" ContentType="image/${imgExt}"/>` : '')
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')
+      + (hasImg ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '')
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<bookViews><workbookView activeTab="0"/></bookViews><sheets>'
+      + sheets.map(([n, , hid], i) => `<sheet name="${xmlEsc(n)}" sheetId="${i + 1}"${hid ? ' state="hidden"' : ''} r:id="rId${i + 1}"/>`).join('')
+      + `</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">${xmlEsc(E)}!$A$1:$G$${lastE}</definedName></definedNames>`
+      + '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>' },
+    { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+      + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', data: xStyles() },
+    ...sheets.map(([, xml], i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: xml }))
+  ];
+  if (hasImg) {
+    files.push(
+      { name: 'xl/worksheets/_rels/sheet4.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>' },
+      { name: 'xl/drawings/drawing1.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        + `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${dispW * EMU}" cy="${dispH * EMU}"/>`
+        + '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Sitzplan"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
+        + '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
+        + `<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${dispW * EMU}" cy="${dispH * EMU}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>` },
+      { name: 'xl/drawings/_rels/drawing1.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.${imgExt}"/></Relationships>` },
+      { name: `xl/media/image1.${imgExt}`, data: b.imgBytes }
+    );
+  }
+  return zipStore(files);
+}
+
+/* Minimaler ZIP-Packer (ohne Kompression) */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const enc = new TextEncoder(); const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const chunks = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+  let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+
+init();
+</script>
+</body>
+</html>
