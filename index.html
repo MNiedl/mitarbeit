@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mitarbeit</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%232f6fde'/><g transform='translate(67.0 132.1) scale(1.05)'><rect x='80' y='0' width='200' height='16' rx='8' fill='%23fff' opacity='.55'/><rect x='0' y='56' width='100' height='70' rx='14' fill='%23fff'/><rect x='130' y='56' width='100' height='70' rx='14' fill='%231f9d4c' stroke='%23fff' stroke-width='6'/><path d='M160 91H200M180 71V111' stroke='%23fff' stroke-width='12' stroke-linecap='round'/><rect x='260' y='56' width='100' height='70' rx='14' fill='%23fff'/><rect x='0' y='166' width='100' height='70' rx='14' fill='%23fff'/><rect x='130' y='166' width='100' height='70' rx='14' fill='%23fff'/><rect x='260' y='166' width='100' height='70' rx='14' fill='%23fff'/></g></svg>">
+<script>
+// Handy-Fassung (GitHub Pages): Manifest für das App-Symbol am Startbildschirm. Am PC (file://) nicht laden.
+if (location.protocol !== 'file:') {
+  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icon-192.png']]) {
+    const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l);
+  }
+}
+</script>
 <style>
 :root{
   --bg:#f3f4f6;--panel:#fff;--line:#dde1e6;--ink:#1f2933;--muted:#6b7480;--accent:#2f6fde;
@@ -75,7 +85,7 @@ body.mode-edit .hs{background:rgba(240,165,0,.14);box-shadow:inset 0 0 0 2px #e0
 @keyframes flash{0%{background:rgba(27,127,59,.5)}100%{background:transparent}}
 .drawing{position:absolute;border:2px dashed #e09a00;background:rgba(240,165,0,.12);pointer-events:none}
 
-#setup{max-width:580px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 32px;line-height:1.55}
+#setup{width:100%;max-width:580px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 32px;line-height:1.55}
 #setup h2{margin-top:0}
 #setup ol{padding-left:20px}
 #setup .big{font-size:15px;padding:9px 16px}
@@ -147,8 +157,12 @@ dialog table .rm:hover{color:#b42318;background:#fdecea}
 .klist button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 14px;border-radius:10px}
 .klist button b{font-size:16px}
 .klist button small{color:var(--muted);font-size:12px}
-.klist button.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.klist .pend{color:#8a4b00;font-weight:600}
+.klist button.cur,.qgrid button.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#eef4ff}
+.klist .pend,.qgrid .pend{color:#8a4b00;font-weight:600}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:14px 0;max-width:640px}
+.qgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:72px;padding:8px 6px;border-radius:12px}
+.qgrid button b{font-size:22px;line-height:1.2}
+.qgrid button small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11.5px}
 .crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;color:var(--muted)}
 .crumbs button{padding:3px 9px;font-size:13px}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -404,13 +418,15 @@ function localStore(d) {
    Anmeldung mit dem Microsoft-Konto (OAuth mit PKCE, ohne Zusatzbibliothek), Dateizugriff über Microsoft Graph.
    Am Gerät bleiben nur die Anmeldung, die Liste der Klassen und Einträge, die noch nicht in OneDrive angekommen sind. */
 const AUTH_KEY = 'mitarbeit-cloud-anmeldung', PKCE_KEY = 'mitarbeit-cloud-pkce', SILENT_KEY = 'mitarbeit-cloud-still',
-      LAST_KEY = 'mitarbeit-cloud-letzte', RECENT_KEY = 'mitarbeit-cloud-klassen';
+      LAST_KEY = 'mitarbeit-cloud-letzte', RECENT_KEY = 'mitarbeit-cloud-klassen', BACK_KEY = 'mitarbeit-cloud-weiter';
 const RELOGIN_AFTER = 20 * 3600e3;   // Microsoft verlangt bei Browser-Apps spätestens nach 24 Stunden eine neue Anmeldung
+const QUICK_MAX = 10;                // so viele zuletzt geöffnete Klassen zeigt die Schnellwahl
+const PICK_AFTER = TEST.pickAfter || 15 * 60e3;   // App so lange nicht benutzt: beim Zurückkehren Schnellwahl zeigen
 const SIMPLE_MAX = TEST.simpleMax || 4e6, CHUNK = TEST.chunk || 320 * 1024 * 12;
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 let auth = null, tokenP = null, authLost = false;
-const scr = { classes: null, browse: null };
-let scrTok = 0;
+const scr = { quick: null, classes: null, browse: null };
+let scrTok = 0, hiddenAt = 0;
 
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -426,7 +442,11 @@ async function login(silent) {
   if (store && hasPending()) await persistPending().catch(() => {});
   const verifier = randStr(48), state = randStr(16);
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-  try { sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, silent: !!silent })); } catch (e) {}
+  try {
+    sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, silent: !!silent }));
+    // Mitten in der Arbeit an einer Klasse: nach der Anmeldung direkt dorthin zurück (sonst Schnellwahl)
+    if (store && book && $('#setup').hidden) sessionStorage.setItem(BACK_KEY, '1'); else sessionStorage.removeItem(BACK_KEY);
+  } catch (e) {}
   const p = new URLSearchParams({ client_id: MS.clientId, response_type: 'code', redirect_uri: MS.redirect, response_mode: 'query',
     scope: MS.scope, state, code_challenge: challenge, code_challenge_method: 'S256' });
   const hint = auth && auth.user && auth.user.login;
@@ -595,13 +615,28 @@ async function findClasses() {
   return items.map(it => ({ folderId: it.parentReference.id, file: it.name, ...info.get(it.parentReference.id) }));
 }
 
+/* Klassen mit Einträgen, die noch nicht in OneDrive angekommen sind, markieren */
+const withPend = list => Promise.all(list.map(async c => {
+  const p = await DB.get('pending:cloud:' + c.folderId).catch(() => null);
+  return { ...c, pend: !!(p && (p.ops.length || p.plan || p.grades || p.types)) };
+}));
+
+/* Schnellwahl: die zuletzt geöffneten Klassen. Kommt ohne Suche im OneDrive aus und ist daher sofort da. */
+async function showQuick(msg) {
+  const recent = (lsGet(RECENT_KEY) || []).slice(0, QUICK_MAX);
+  if (!recent.length) return showClasses(msg);
+  const t = ++scrTok;
+  const list = await withPend(recent);
+  if (t !== scrTok) return;
+  const name = k => classOfFile(k.file) || k.label || '';
+  list.sort((a, b) => name(a).localeCompare(name(b), 'de', { numeric: true }) || (a.path || '').localeCompare(b.path || '', 'de'));
+  scr.quick = { list, err: msg || '' };
+  showScreen('quick');
+}
+
 async function showClasses(msg) {
   if (store && hasPending()) await flush();
   const t = ++scrTok;
-  const withPend = list => Promise.all(list.map(async c => {
-    const p = await DB.get('pending:cloud:' + c.folderId).catch(() => null);
-    return { ...c, pend: !!(p && (p.ops.length || p.plan || p.grades || p.types)) };
-  }));
   scr.classes = { list: await withPend(lsGet(RECENT_KEY) || []), searching: true, err: msg || '' };
   if (t !== scrTok) return;
   showScreen('classes');
@@ -698,8 +733,11 @@ async function initCloud() {
     try { sessionStorage.setItem(SILENT_KEY, String(Date.now())); } catch (e) {}
     return login(true);
   }
+  // Beim Start die Schnellwahl zeigen; nur nach einer Anmeldung mitten in der Arbeit gleich in die letzte Klasse
+  let back = false;
+  try { back = sessionStorage.getItem(BACK_KEY) === '1'; sessionStorage.removeItem(BACK_KEY); } catch (e) {}
   const last = lsGet(LAST_KEY);
-  if (last) await openClass(last); else await showClasses();
+  if (back && last) await openClass(last); else await showQuick();
 }
 
 /* ---------- Start ---------- */
@@ -743,6 +781,15 @@ function showScreen(kind, msg) {
       ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
       <p><button class="primary big" id="btnLogin">Mit Microsoft anmelden</button></p>
       <p class="muted">Beim ersten Mal fragt Microsoft, ob die App auf die Dateien in OneDrive zugreifen darf. Diese Webseite enthält nur das Programm. Die Einträge gehen direkt vom Gerät in die Excel-Datei auf OneDrive.</p>`;
+  } else if (kind === 'quick') {
+    const c = scr.quick, curKey = store && book ? store.key : '';
+    const sub = k => (k.path || k.label || '').split(' › ').slice(-2).join(' › ');
+    h = `<h2>Klasse wählen</h2><div class="qgrid">${c.list.map((k, i) => {
+      const cur = 'cloud:' + k.folderId === curKey;
+      return `<button data-q="${i}"${cur ? ' class="cur"' : ''}><b>${esc(classOfFile(k.file) || k.label || '?')}</b><small>${esc(sub(k))}</small>${k.pend && !cur ? '<small class="pend">nicht gespeichert</small>' : ''}</button>`;
+    }).join('')}</div>`;
+    if (c.err) h += `<p class="err">${esc(c.err)}</p>`;
+    h += `<div class="btnrow">${book ? `<button id="btnBack">Zurück zu ${esc(book.className)}</button>` : ''}<button id="btnClasses">Weitere Klassen …</button></div>`;
   } else if (kind === 'classes') {
     const c = scr.classes, curKey = store && book ? store.key : '';
     h = `<h2>Klasse wählen</h2>`;
@@ -800,6 +847,7 @@ function showScreen(kind, msg) {
   on('btnBack', () => { scrTok++; showScreen(null); renderAll(); });
   on('btnHere', () => { const p = scr.browse.path; openClass({ folderId: p[p.length - 1].id, file: null, label: p[p.length - 1].name, path: p.slice(1).map(x => x.name).join(' › ') }); });
   s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => openClass(scr.classes.list[+b.dataset.k]));
+  s.querySelectorAll('[data-q]').forEach(b => b.onclick = () => openClass(scr.quick.list[+b.dataset.q]));
   s.querySelectorAll('[data-crumb]').forEach(b => b.onclick = () => browseTo(scr.browse.path.slice(0, +b.dataset.crumb + 1)));
   s.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
     const it = scr.browse.items[+b.dataset.item], p = scr.browse.path, cur = p[p.length - 1];
@@ -810,7 +858,7 @@ function showScreen(kind, msg) {
 }
 
 async function connectFolder() {
-  if (CLOUD) return showClasses();
+  if (CLOUD) return showQuick();
   if (hasPending() && !await confirmDlg('Anderen Ordner verbinden', 'Es gibt Änderungen, die noch nicht in Excel gespeichert sind. Diese gehen verloren. Trotzdem fortfahren?', 'Fortfahren', true)) return;
   let d;
   try { d = await window.showDirectoryPicker({ id: 'mitarbeit-klasse', mode: 'readwrite' }); }
@@ -1114,6 +1162,10 @@ async function checkExternal(force) {
 /* Zurück in die App (anderes Fenster, Handy entsperrt): neu einlesen; nach fast 24 Stunden Anmeldung still erneuern */
 async function onResume() {
   updateHeute();
+  // Länger nicht benutzt (z. B. nächste Stunde): Schnellwahl zeigen, die offene Klasse ist darin markiert
+  const away = hiddenAt ? Date.now() - hiddenAt : 0;
+  hiddenAt = 0;
+  if (CLOUD && book && away >= PICK_AFTER && $('#setup').hidden && mode !== 'edit' && !$('#dlg').open) showQuick();
   if (hasPending()) { flush(); return; }
   const ok = await checkExternal(false);
   if (CLOUD && ok && auth && auth.since && Date.now() - auth.since > RELOGIN_AFTER && !$('#dlg').open && !hasPending()) {
@@ -1402,7 +1454,7 @@ function bindEvents() {
   $('#datum').onchange = () => { if (!$('#datum').value) $('#datum').value = todayStr(); updateHeute(); renderHotspots(); renderSide(); };
   $('#btnHeute').onclick = () => { $('#datum').value = todayStr(); updateHeute(); renderHotspots(); renderSide(); };
   $('#btnModus').onclick = () => { mode = mode === 'edit' ? 'enter' : 'edit'; renderPlan(); };
-  $('#clsName').onclick = () => { if (CLOUD) showClasses(); };
+  $('#clsName').onclick = () => { if (CLOUD) showQuick(); };
   $('#saveState').onclick = async () => {
     if (!store) return;
     if (store.kind === 'cloud') { if (authLost) login(true); else flush(); return; }
@@ -1473,7 +1525,7 @@ function bindEvents() {
   window.addEventListener('focus', () => { if (!CLOUD) checkExternal(false); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') onResume();
-    else if (hasPending()) flush();
+    else { hiddenAt = Date.now(); if (hasPending()) flush(); }
   });
   window.addEventListener('online', () => { if (hasPending()) flush(); });
   window.addEventListener('beforeunload', e => { if (hasPending() && !leaving) { flush(); e.preventDefault(); e.returnValue = ''; } });
@@ -1660,7 +1712,7 @@ function showHelp() {
       : `<li><b>Speichern passiert automatisch</b> in die Excel-Datei im Klassenordner (Anzeige oben neben dem Klassennamen). Ist die Excel-Datei gerade in Excel geöffnet, wartet die App und speichert, sobald sie geschlossen ist.</li>`}
     <li><b>In Excel</b> stehen die Blätter „Jahresauswertung“, „Einträge“, „Verlauf“, „Sitzplan“, „Skala“ und „Arten“. Änderungen im Blatt „Einträge“ sowie in den Blättern „Skala“ und „Arten“ übernimmt die App beim nächsten Öffnen. Andere Änderungen in Excel (Formatierung, eigene Blätter) werden beim nächsten Speichern überschrieben.</li>
     ${CLOUD
-      ? `<li><b>Klasse wechseln:</b> auf den Klassennamen oben links tippen. <b>Neue Klasse:</b> am PC (HTML-Datei in den Klassenordner kopieren) oder hier über „Klasse wählen → Ordner durchblättern“.</li>
+      ? `<li><b>Klasse wählen:</b> Beim Öffnen der App und nach mehr als einer Viertelstunde Pause erscheinen die zuletzt verwendeten Klassen (höchstens 10) zum Antippen. Sonst auf den Klassennamen oben links tippen. Ältere Klassen findet „Weitere Klassen …“. <b>Neue Klasse:</b> am PC (HTML-Datei in den Klassenordner kopieren) oder hier über „Klasse wählen → Ordner durchblättern“.</li>
         <li><b>Anmeldung:</b> Microsoft verlangt etwa einmal am Tag eine neue Anmeldung. Die App erledigt das meist selbst mit einem kurzen Umweg über die Microsoft-Seite.</li>`
       : `<li><b>Neue Klasse:</b> diese HTML-Datei in den Ordner der Klasse kopieren, dort öffnen und den Ordner verbinden.</li>`}
     <li><b>Sitzplan ändert sich?</b> „Mehr → Sitzplan ersetzen“. Die Einträge bleiben erhalten und werden über die Namen zugeordnet.</li>
